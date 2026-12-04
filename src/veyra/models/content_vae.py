@@ -100,6 +100,16 @@ class ContentVAE(nn.Module):
     step, forcing the residual content branch to align directly with the collaborative latent space
     for accurate zero-interaction cold-start scoring. Setting ``use_content_residual=False``
     recovers a standard collaborative-only Mult-VAE baseline.
+
+    References:
+        - Liang et al., "Variational Autoencoders for Collaborative Filtering", WWW 2018
+          (the multinomial VAE this model extends).
+        - Volkovs et al., "DropoutNet: Addressing Cold Start in Recommender Systems",
+          NeurIPS 2017 (dropping collaborative input in training: ``cold_item_dropout``).
+        - Li and She, "Collaborative Variational Autoencoder for Recommender Systems", KDD 2017
+          (content combined with a VAE).
+        - Kessy et al., "Optimal Whitening and Decorrelation", The American Statistician, 2018
+          (ZCA whitening, see ``ContentWhitener``).
     """
 
     def __init__(

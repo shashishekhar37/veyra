@@ -470,6 +470,49 @@ clusters as item content, so content-based models look unrealistically good ther
 
 ---
 
+## References
+
+Veyra builds on published methods. What is specific to Veyra is how they are combined for cold
+start and serving: ContentVAE's whitened content residual with a learned gate, the two-vector
+retrieval union, ranker training lists that mirror serving (with simulated cold items drawn
+from the newest items), cold-item ordering, and the ONNX parity checks.
+
+**ContentVAE**
+- D. Liang, R. G. Krishnan, M. D. Hoffman, T. Jebara. *Variational Autoencoders for
+  Collaborative Filtering.* WWW 2018. The multinomial VAE (Mult-VAE) ContentVAE extends.
+- M. Volkovs, G. Yu, T. Poutanen. *DropoutNet: Addressing Cold Start in Recommender Systems.*
+  NeurIPS 2017. Dropping collaborative input in training so content alone must predict it
+  (ContentVAE's `cold_item_dropout`).
+- X. Li, J. She. *Collaborative Variational Autoencoder for Recommender Systems.* KDD 2017.
+  Combining item content with a VAE for recommendation.
+- A. Kessy, A. Lewin, K. Strimmer. *Optimal Whitening and Decorrelation.* The American
+  Statistician 72(4), 2018. ZCA whitening of content embeddings.
+
+**Retrieval (two-tower)**
+- P. Covington, J. Adams, E. Sargin. *Deep Neural Networks for YouTube Recommendations.*
+  RecSys 2016. Candidate generation followed by ranking.
+- X. Yi, J. Yang, L. Hong, D. Z. Cheng, L. Heldt, A. Kumthekar, Z. Zhao, L. Wei, E. Chi.
+  *Sampling-Bias-Corrected Neural Modeling for Large Corpus Item Recommendations.* RecSys 2019.
+  Two-tower retrieval trained with in-batch negatives.
+- A. van den Oord, Y. Li, O. Vinyals. *Representation Learning with Contrastive Predictive
+  Coding.* arXiv:1807.03748, 2018. The InfoNCE loss.
+- Y. A. Malkov, D. A. Yashunin. *Efficient and Robust Approximate Nearest Neighbor Search Using
+  Hierarchical Navigable Small World Graphs.* IEEE TPAMI 42(4), 2020. HNSW, used by Qdrant.
+
+**Ranking and re-ranking**
+- C. J. C. Burges. *From RankNet to LambdaRank to LambdaMART: An Overview.* Microsoft Research
+  Technical Report MSR-TR-2010-82, 2010.
+- G. Ke, Q. Meng, T. Finley, T. Wang, W. Chen, W. Ma, Q. Ye, T.-Y. Liu. *LightGBM: A Highly
+  Efficient Gradient Boosting Decision Tree.* NeurIPS 2017.
+- J. Carbonell, J. Goldstein. *The Use of MMR, Diversity-Based Reranking for Reordering
+  Documents and Producing Summaries.* SIGIR 1998.
+
+**Evaluation and data**
+- K. Järvelin, J. Kekäläinen. *Cumulated Gain-Based Evaluation of IR Techniques.* ACM TOIS
+  20(4), 2002. NDCG.
+- F. M. Harper, J. A. Konstan. *The MovieLens Datasets: History and Context.* ACM Transactions
+  on Interactive Intelligent Systems 5(4), 2015. The MovieLens 1M and 25M datasets.
+
 ## Contributing
 
 Bug reports, dataset adapters and benchmark results on real data are welcome. See
