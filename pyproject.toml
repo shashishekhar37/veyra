@@ -9,7 +9,7 @@ description = "Production-grade, domain-agnostic, sub-30ms cold-to-warm recommen
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "Apache-2.0" }
-authors = [{ name = "Veyra Contributors" }]
+authors = [{ name = "Shashi Shekhar" }]
 keywords = [
     "recommendation-system",
     "recsys",

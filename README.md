@@ -470,6 +470,21 @@ clusters as item content, so content-based models look unrealistically good ther
 
 ---
 
+## Citing Veyra
+
+If you use Veyra in research, please cite it. GitHub's **"Cite this repository"** button (from
+[`CITATION.cff`](https://github.com/shashishekhar37/veyra/blob/main/CITATION.cff)) gives APA and BibTeX:
+
+```bibtex
+@software{shekhar_veyra,
+  author  = {Shekhar, Shashi},
+  title   = {Veyra: a cold-to-warm recommendation engine},
+  version = {0.1.0},
+  license = {Apache-2.0},
+  url     = {https://github.com/shashishekhar37/veyra}
+}
+```
+
 ## References
 
 Veyra builds on published methods. What is specific to Veyra is how they are combined for cold

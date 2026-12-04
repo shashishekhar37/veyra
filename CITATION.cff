@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use Veyra in your work, please cite it using these metadata."
+type: software
+title: "Veyra: a cold-to-warm recommendation engine"
+abstract: >-
+  Veyra is an open-source recommendation engine that handles new items with no interaction
+  history (cold start) and users with history (warm start) in one pipeline. A content-aware
+  variational autoencoder (ContentVAE) and a two-tower retriever feed a LightGBM LambdaRank
+  ranker; the models are exported to ONNX with automated parity checks and served by a FastAPI
+  service backed by Redis and Qdrant. It is evaluated on MovieLens 1M and 25M with strict
+  temporal splits.
+authors:
+  - given-names: Shashi
+    family-names: Shekhar
+version: 0.1.0
+license: Apache-2.0
+repository-code: "https://github.com/shashishekhar37/veyra"
+url: "https://github.com/shashishekhar37/veyra"
+keywords:
+  - recommender systems
+  - cold start
+  - variational autoencoder
+  - two-tower retrieval
+  - learning to rank
+  - ONNX
