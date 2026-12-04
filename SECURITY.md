@@ -15,10 +15,15 @@ Only the latest minor release receives security fixes while Veyra is pre-1.0.
 
 ## Deployment notes
 
-The serving API ships **without authentication** on `/recommend` and `/feedback`.
-Run it behind your own gateway or service mesh. In particular:
+By default the serving API has **no authentication**, which suits local development only.
+Before exposing it:
 
-- Set `VEYRA_ADMIN_TOKEN` to enable `POST /datasets/switch`; it is disabled otherwise.
-- `/feedback` accepts writes from any caller that can reach it; rate-limit it upstream.
-- Do not expose Redis (6379) or Qdrant (6333/6334) ports publicly; the bundled
-  `docker-compose.yml` publishes them for local development only.
+- Set `VEYRA_API_KEY` (Helm: `apiKey.existingSecret`). `/recommend`, `/feedback`, `/datasets`
+  and `/metrics` then require it in the `X-API-Key` header. Probes and `/metrics/prometheus`
+  stay open, so keep the Service internal and let your gateway or mesh handle TLS.
+- Set `VEYRA_FEEDBACK_RATE_LIMIT_PER_MINUTE` (Helm default: 120) to cap feedback events per
+  user. The count is kept in Redis, so it holds across replicas.
+- `POST /datasets/switch` is disabled unless `VEYRA_ADMIN_TOKEN` is set. Keep it disabled with
+  several replicas.
+- Do not expose Redis (6379) or Qdrant (6333/6334). The bundled `docker-compose.yml` is a
+  development stack: it publishes every port on `127.0.0.1` only and has no Redis password.

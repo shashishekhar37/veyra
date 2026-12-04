@@ -5,6 +5,13 @@ their model version is fully seeded (GET /readyz).
 
 Try it:
   kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "veyra.fullname" . }} 8000:{{ .Values.service.port }}
+{{- if .Values.apiKey.existingSecret }}
+  curl -H "X-API-Key: <key from secret {{ .Values.apiKey.existingSecret }}>" "http://localhost:8000/recommend/<entity_id>?k=10"
+{{- else }}
   curl "http://localhost:8000/recommend/<entity_id>?k=10"
+
+WARNING: no API key is set (apiKey.existingSecret), so anyone who can reach the Service can
+read recommendations and write feedback. Set one unless a gateway authenticates callers.
+{{- end }}
 
 Metrics (Prometheus format): GET /metrics/prometheus on each pod.

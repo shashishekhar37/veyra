@@ -1,6 +1,6 @@
 """Lightweight export manifest and serving-store constants.
 
-This module only depends on NumPy and Pydantic so the serving stack (``veyra[serve]``)
+This module only depends on NumPy and Pydantic so the serving stack (``veyra-recsys[serve]``)
 can read exported artifacts without installing PyTorch, LightGBM or the ONNX converters.
 """
 

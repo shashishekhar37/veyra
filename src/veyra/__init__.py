@@ -1,9 +1,9 @@
 """Veyra: Production cold-to-warm recommendation engine.
 
 Public names are imported lazily, so ``import veyra`` stays cheap and a serving-only install
-(``pip install "veyra[serve]"``) never pulls in PyTorch or LightGBM. The data contract needs
-``pip install "veyra[data]"`` and training classes such as ``ContentVAE`` need
-``pip install "veyra[train]"``.
+(``pip install "veyra-recsys[serve]"``) never pulls in PyTorch or LightGBM. The data contract needs
+``pip install "veyra-recsys[data]"`` and training classes such as ``ContentVAE`` need
+``pip install "veyra-recsys[train]"``.
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from veyra._lazy import lazy_getattr
 __version__ = "0.1.0"
 
 _EXPORTS: dict[str, str] = {
-    # Data contract (veyra[data])
+    # Data contract (veyra-recsys[data])
     "ContractValidationError": "veyra.data.contract",
     "DataContract": "veyra.data.contract",
     "DatasetManifest": "veyra.data.contract",
@@ -43,7 +43,7 @@ _EXPORTS: dict[str, str] = {
     # Export manifest (core install)
     "ExportManifest": "veyra.export.manifest",
     "ParityReport": "veyra.export.manifest",
-    # Training stack (veyra[train])
+    # Training stack (veyra-recsys[train])
     "ONNXExporter": "veyra.export.onnx_exporter",
     "ContentVAE": "veyra.models.content_vae",
     "ContentVAEConfig": "veyra.models.content_vae",

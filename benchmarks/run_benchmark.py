@@ -31,8 +31,15 @@ from veyra.data.download import prepare_synthetic_customer
 from veyra.evaluation.metrics import EvaluationReport, evaluate_recommendations
 from veyra.export.manifest import collab_item_vectors, collab_user_vector
 from veyra.models.content_vae import ContentVAEConfig, ContentVAETrainer
-from veyra.models.features import build_ranker_features
+from veyra.models.features import blend_cold_item_order, build_ranker_features
 from veyra.train import _build_interaction_matrix, run_training_pipeline
+
+#: Veyra with cold items reordered by ``blend_cold_item_order`` (serving's
+#: ``VEYRA_COLD_COLLAB_WEIGHT``); "Veyra (ONNX)" is the ranker's own order (weight 0)
+COLD_BLEND_MODELS: dict[str, float] = {
+    "Veyra, cold weight 0.5": 0.5,
+    "Veyra, cold weight 1": 1.0,
+}
 
 
 def _top_k_indices(scores: np.ndarray, k: int, exclude: set[int] | None = None) -> list[int]:
@@ -199,6 +206,7 @@ def _run_offline_accuracy_benchmark(
         "ContentVAE",
         "Two-Tower (ANN only)",
         "Veyra (ONNX)",
+        *COLD_BLEND_MODELS,
     )
     warm_recs: dict[str, dict[str, list[str]]] = {m: {} for m in models}
     cold_recs: dict[str, dict[str, list[str]]] = {m: {} for m in models}
@@ -303,6 +311,12 @@ def _run_offline_accuracy_benchmark(
             ).reshape(-1)
             top_local = np.argsort(-r_scores)[:20]
             warm_recs["Veyra (ONNX)"][eid] = [item_ids[int(cand_arr[j])] for j in top_local]
+            for name, weight in COLD_BLEND_MODELS.items():
+                blended = blend_cold_item_order(
+                    r_scores, is_cold_item[cand_arr], collab_scores[cand_arr], weight
+                )
+                top_b = np.argsort(-blended)[:20]
+                warm_recs[name][eid] = [item_ids[int(cand_arr[j])] for j in top_b]
 
         # Cold-start item evaluation: rank strictly unseen catalog items (zero train interactions)
         if eid in cold_truth and cold_idx_mask.any():
@@ -348,6 +362,12 @@ def _run_offline_accuracy_benchmark(
             ).reshape(-1)
             cold_top = np.argsort(-cold_r_scores)[:20]
             cold_recs["Veyra (ONNX)"][eid] = [item_ids[int(cold_arr[j])] for j in cold_top]
+            for name, weight in COLD_BLEND_MODELS.items():
+                blended = blend_cold_item_order(
+                    cold_r_scores, is_cold_item[cold_arr], cold_collab_scores[cold_arr], weight
+                )
+                top_b = np.argsort(-blended)[:20]
+                cold_recs[name][eid] = [item_ids[int(cold_arr[j])] for j in top_b]
 
     results: dict[str, dict[str, Any]] = {"warm_start": {}, "cold_start": {}}
     n_cold_catalog = max(1, len(cold_test_items))

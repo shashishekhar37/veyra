@@ -6,7 +6,7 @@ results on real data are all welcome.
 ## Development setup
 
 ```bash
-make install        # creates .venv and installs veyra[dev]
+make install        # creates .venv and installs veyra-recsys[dev]
 make test           # ruff check . && pytest
 ```
 

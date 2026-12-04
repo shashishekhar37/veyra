@@ -5,13 +5,14 @@ from __future__ import annotations
 import asyncio
 import json
 import secrets
+import time
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
 import redis.asyncio as aioredis
-from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi import Depends, FastAPI, Header, HTTPException, Query
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from qdrant_client import AsyncQdrantClient
 
@@ -30,6 +31,9 @@ from services.api.schemas import (
 from services.api.ui import DASHBOARD_HTML
 from services.api.worker import StreamConsumerWorker
 from veyra.export.manifest import REDIS_STREAM_KEY, ExportManifest
+
+#: Redis key prefix of the per-entity, per-minute feedback counters
+FEEDBACK_RATE_LIMIT_PREFIX = "veyra:ratelimit:feedback:"
 
 
 def _extract_sample_entities(art_dir: Path, limit: int = 3) -> list[str]:
@@ -221,6 +225,41 @@ def create_app(
         lifespan=lifespan,
     )
 
+    async def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
+        """Check X-API-Key when VEYRA_API_KEY is set (constant-time comparison). Async, so
+        FastAPI runs it on the event loop instead of a thread pool hop per request."""
+        if cfg.api_key is None:
+            return
+        expected = cfg.api_key.get_secret_value().encode()
+        if x_api_key is None or not secrets.compare_digest(x_api_key.encode(), expected):
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid or missing X-API-Key",
+                headers={"WWW-Authenticate": "ApiKey"},
+            )
+
+    protected = [Depends(require_api_key)]
+
+    async def _check_feedback_rate(entity_id: str) -> None:
+        limit = cfg.feedback_rate_limit_per_minute
+        if limit <= 0:
+            return
+        window = int(time.time() // 60)
+        key = f"{FEEDBACK_RATE_LIMIT_PREFIX}{entity_id}:{window}"
+        try:
+            pipe = app.state.redis.pipeline(transaction=False)
+            pipe.incr(key)
+            pipe.expire(key, 120)
+            count, _ = await pipe.execute()
+        except Exception:
+            return  # Redis down: logging the event fails anyway; don't add a second error
+        if int(count) > limit:
+            raise HTTPException(
+                status_code=429,
+                detail=f"More than {limit} feedback events per minute for this entity",
+                headers={"Retry-After": str(60 - int(time.time()) % 60)},
+            )
+
     @app.get("/", response_class=HTMLResponse, include_in_schema=False)
     async def dashboard() -> HTMLResponse:
         return HTMLResponse(content=DASHBOARD_HTML)
@@ -299,7 +338,7 @@ def create_app(
             "\n".join(lines) + "\n", media_type="text/plain; version=0.0.4; charset=utf-8"
         )
 
-    @app.get("/metrics", response_model=MetricsResponse)
+    @app.get("/metrics", response_model=MetricsResponse, dependencies=protected)
     async def metrics() -> MetricsResponse:
         engine: RecommendationEngine = app.state.engine
         worker: StreamConsumerWorker = app.state.worker
@@ -314,7 +353,7 @@ def create_app(
             p99_latency_ms=p99,
         )
 
-    @app.get("/datasets", response_model=DatasetsResponse)
+    @app.get("/datasets", response_model=DatasetsResponse, dependencies=protected)
     async def list_datasets() -> DatasetsResponse:
         discovered = _discover_datasets(cfg)
         return _build_datasets_response(app.state.active_dataset, discovered)
@@ -331,7 +370,7 @@ def create_app(
         if token is None or not secrets.compare_digest(token.encode(), expected):
             raise HTTPException(status_code=401, detail="Invalid or missing X-Veyra-Admin-Token")
 
-    @app.post("/datasets/switch", response_model=DatasetsResponse)
+    @app.post("/datasets/switch", response_model=DatasetsResponse, dependencies=protected)
     async def switch_dataset(
         payload: SwitchDatasetRequest,
         x_veyra_admin_token: str | None = Header(default=None),
@@ -375,7 +414,7 @@ def create_app(
 
         return _build_datasets_response(app.state.active_dataset, discovered)
 
-    @app.get("/recommend/{entity_id}", response_model=RecommendResponse)
+    @app.get("/recommend/{entity_id}", response_model=RecommendResponse, dependencies=protected)
     async def recommend(
         entity_id: str,
         k: int = Query(default=20, ge=1, le=100),
@@ -398,8 +437,9 @@ def create_app(
             collab_candidates=collab_candidates,
         )
 
-    @app.post("/feedback", response_model=FeedbackResponse)
+    @app.post("/feedback", response_model=FeedbackResponse, dependencies=protected)
     async def feedback(payload: FeedbackRequest) -> FeedbackResponse:
+        await _check_feedback_rate(payload.entity_id)
         engine: RecommendationEngine = app.state.engine
         stream_id = await engine.log_feedback(
             entity_id=payload.entity_id,

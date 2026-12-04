@@ -2,7 +2,7 @@
 
 Each item point carries two named vectors (see ``veyra.export.manifest``):
 ``two_tower`` (cosine) and ``collab`` (dot product reproducing the ContentVAE score).
-Requires ``qdrant-client`` (in both ``veyra[train]`` and ``veyra[serve]``).
+Requires ``qdrant-client`` (in both ``veyra-recsys[train]`` and ``veyra-recsys[serve]``).
 """
 
 from __future__ import annotations

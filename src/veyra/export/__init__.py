@@ -1,7 +1,7 @@
 """ONNX export, parity verification, and Qdrant/Redis serving store loaders.
 
 The manifest and store constants need only the core install; ``ONNXExporter`` needs
-``pip install "veyra[train]"`` and is imported on first use.
+``pip install "veyra-recsys[train]"`` and is imported on first use.
 """
 
 from __future__ import annotations

@@ -20,8 +20,8 @@
 ### Components
 
 Veyra has two halves that share one feature contract and one set of exported models. The
-offline half (`veyra[train]`) trains on a Parquet dataset and exports ONNX models; the online
-half (`veyra[serve]`) serves them without PyTorch or LightGBM installed.
+offline half (`veyra-recsys[train]`) trains on a Parquet dataset and exports ONNX models; the online
+half (`veyra-recsys[serve]`) serves them without PyTorch or LightGBM installed.
 
 ![Veyra architecture: offline training exports models and data to Qdrant and Redis; online serving reads them](https://raw.githubusercontent.com/shashishekhar37/veyra/main/docs/diagrams/architecture.svg)
 
@@ -96,7 +96,9 @@ Veyra does **not** redistribute any third-party dataset. Each adapter downloads 
 
 ## Using Veyra as a Standalone Python Library
 
-Install from source (a PyPI release is planned) — no Docker required. Pick the extras you need:
+Install from source (a PyPI release is planned) — no Docker required. On PyPI the package is
+named **`veyra-recsys`** (`pip install "veyra-recsys[train]"`), because `veyra` belongs to an
+unrelated project; the import name is still `import veyra`. Pick the extras you need:
 
 | Install | What you get |
 | :--- | :--- |
@@ -224,8 +226,11 @@ veyra-download --dataset movielens --scale production --output-dir data/ml25m
 
 **Trending fades.** Every `VEYRA_TRENDING_DECAY_INTERVAL_S` (default 60 s), one process multiplies all trending scores by `0.5 ** (elapsed / VEYRA_TRENDING_HALF_LIFE_S)` (default half-life 6 h), drops scores below `0.001` and keeps the top `VEYRA_TRENDING_MAX_ITEMS` (default 10,000). A Redis lock keeps multiple API workers from decaying twice. Set `VEYRA_TRENDING_HALF_LIFE_S=0` to turn decay off.
 
-> **Security:** `/recommend` and `/feedback` have no authentication. Run the API behind your own
-> gateway and keep Redis/Qdrant private. See [SECURITY.md](https://github.com/shashishekhar37/veyra/blob/main/SECURITY.md).
+> **Security:** with no settings the API is open, for local development. Set `VEYRA_API_KEY` to
+> require an `X-API-Key` header on `/recommend`, `/feedback`, `/datasets` and `/metrics`
+> (probes stay open), and `VEYRA_FEEDBACK_RATE_LIMIT_PER_MINUTE` to cap feedback per user across
+> replicas (HTTP 429 above it). The browser dashboard at `/` does not send a key, so it only works
+> without one. Keep Redis and Qdrant private. See [SECURITY.md](https://github.com/shashishekhar37/veyra/blob/main/SECURITY.md).
 
 ```bash
 # Fetch Top-20 recommendations
@@ -261,8 +266,11 @@ and peaks at 1.2 GB of RAM.
 similarity between an item's content embedding (TF-IDF + SVD of title and genres) and the mean
 embedding of the user's training items. *Mult-VAE* and *ContentVAE* are Veyra's own VAE without
 and with the content branch, scored directly. *Two-Tower (ANN only)* is Veyra's retrieval stage
-on its own, before the LightGBM ranker. *Veyra (ONNX)* is the full serving path: candidates from
-both retrieval vectors, ranked by the exported LightGBM model.
+on its own, before the LightGBM ranker. *Veyra* is the full serving path: candidates from both
+retrieval vectors, ranked by the exported LightGBM model. The *cold weight* rows differ only in
+how items with no training interactions are ordered among the places the ranker gives them
+(see [Ordering cold items](#ordering-cold-items-veyra_cold_collab_weight)); **0.5 is the
+default**. Warm results are the same for every cold weight.
 
 ### Warm-start: next items for users with history (1210 users)
 
@@ -273,7 +281,7 @@ both retrieval vectors, ranked by the exported LightGBM model.
 | Mult-VAE | 0.226 ± 0.002 | 0.215 ± 0.002 | 0.201–0.225 | 0.080 ± 0.001 | 0.387 ± 0.002 | 0.047 ± 0.001 |
 | ContentVAE | 0.224 ± 0.003 | 0.215 ± 0.004 | 0.205–0.228 | 0.080 ± 0.003 | 0.384 ± 0.011 | 0.060 ± 0.009 |
 | Two-Tower (ANN only) | 0.037 ± 0.013 | 0.035 ± 0.013 | 0.033–0.043 | 0.014 ± 0.005 | 0.083 ± 0.022 | 0.139 ± 0.021 |
-| Veyra (ONNX) | **0.247 ± 0.008** | **0.238 ± 0.006** | 0.233–0.257 | **0.106 ± 0.005** | **0.433 ± 0.007** | 0.068 ± 0.005 |
+| Veyra (any cold weight) | **0.247 ± 0.006** | **0.239 ± 0.004** | 0.233–0.257 | **0.106 ± 0.004** | **0.433 ± 0.006** | 0.069 ± 0.002 |
 
 ### Cold-start items: ranking movies with zero training interactions (79 users, 46 movies)
 
@@ -284,27 +292,28 @@ both retrieval vectors, ranked by the exported LightGBM model.
 | Mult-VAE | 0.122 ± 0.075 | 0.157 ± 0.071 | 0.118–0.195 | 0.344 ± 0.103 | 0.121 ± 0.089 | 0.486 ± 0.013 |
 | ContentVAE | 0.164 ± 0.011 | 0.252 ± 0.030 | 0.228–0.318 | 0.665 ± 0.079 | 0.154 ± 0.018 | 0.717 ± 0.078 |
 | Two-Tower (ANN only) | 0.255 ± 0.042 | 0.316 ± 0.033 | 0.301–0.409 | **0.728 ± 0.025** | 0.207 ± 0.039 | 0.920 ± 0.050 |
-| Veyra (ONNX) | **0.272 ± 0.020** | **0.327 ± 0.018** | 0.274–0.383 | 0.716 ± 0.030 | **0.227 ± 0.013** | 0.899 ± 0.090 |
+| Veyra, cold weight 0 (ranker order) | **0.275 ± 0.013** | **0.328 ± 0.013** | 0.274–0.383 | 0.720 ± 0.019 | **0.226 ± 0.013** | 0.891 ± 0.081 |
+| Veyra, cold weight 0.5 (default) | 0.234 ± 0.011 | 0.292 ± 0.010 | 0.248–0.337 | 0.693 ± 0.043 | 0.191 ± 0.013 | 0.775 ± 0.054 |
+| Veyra, cold weight 1 (ContentVAE order) | 0.177 ± 0.008 | 0.256 ± 0.020 | 0.231–0.323 | 0.661 ± 0.065 | 0.161 ± 0.011 | 0.717 ± 0.064 |
 
 Popularity cannot order items that have no training interactions, so its cold-start row is an
 arbitrary fixed order. **A random order scores Recall@20 ≈ 0.43** on this slice (20 of 46 items).
 
 ### What these results say
 
-- **Warm users: Veyra is best on every accuracy metric.** NDCG@20 0.238 vs 0.215 for the VAE
+- **Warm users: Veyra is best on every accuracy metric.** NDCG@20 0.239 vs 0.215 for the VAE
   baselines, with non-overlapping confidence intervals; Recall@20 and MRR@20 are best as well.
-  Catalog coverage (0.068) is above the VAE baselines (0.047–0.060) but below Content-KNN.
-- **Cold items: Veyra has the best mean, but the ranker's gain is not significant.** NDCG@20
-  0.327, ahead of its own retrieval stage (0.316), ContentVAE (0.252) and Content-KNN (0.215).
+  Catalog coverage (0.069) is above the VAE baselines (0.047–0.060) but below Content-KNN.
+- **Cold items: on this small catalog the ranker's own order is best.** With cold weight 0,
+  NDCG@20 is 0.328, ahead of its own retrieval stage (0.316), ContentVAE (0.252) and Content-KNN
+  (0.215). The default weight 0.5 gives 0.292, a cost of 0.036 that buys a large gain on
+  MovieLens 25M (below).
   Compared per user against retrieval alone, pooled over the three seeds, the ranker adds
   +0.010 NDCG@20 (95% CI −0.032 to +0.057; 37 users better, 40 worse). It no longer *hurts* cold
   items, but this slice is too small to show that it helps.
 - **Cold-start conclusions rest on 46 movies and 79 users.** The confidence intervals
   are wide; treat differences smaller than the intervals as noise. MovieLens 25M below has
   18,765 cold movies.
-- These tables come from the runs before the cold-retrieval fix below. Re-running all three
-  seeds after it changes no NDCG@20 by more than 0.002 (warm 0.239, cold 0.328); the JSON
-  files in `benchmarks/results/` are from the re-run.
 
 ### MovieLens 25M (one seed, 5,000 sampled test users)
 
@@ -319,20 +328,46 @@ catalog does not fit in laptop memory; confidence intervals are over those users
 | Mult-VAE | 0.291 (0.284–0.299) | 0.083 | 0.520 | 0.001 | 0.000 |
 | ContentVAE | 0.297 (0.290–0.305) | 0.086 | 0.517 | **0.181 (0.175–0.186)** | **0.225** |
 | Two-Tower (ANN only) | 0.173 | 0.048 | 0.315 | 0.021 | 0.020 |
-| Veyra (ONNX) | **0.347 (0.339–0.355)** | **0.103** | **0.557** | 0.040 (0.037–0.043) | 0.041 |
+| Veyra, cold weight 0 (ranker order) | **0.347 (0.339–0.355)** | **0.103** | **0.557** | 0.040 (0.037–0.043) | 0.041 |
+| Veyra, cold weight 0.5 (default) | **0.347 (0.339–0.355)** | **0.103** | **0.557** | 0.168 (0.163–0.172) | 0.224 |
+| Veyra, cold weight 1 (ContentVAE order) | **0.347 (0.339–0.355)** | **0.103** | **0.557** | 0.165 (0.160–0.170) | 0.222 |
 
 - **Warm users: Veyra's lead grows at scale.** NDCG@20 0.347 vs 0.297 for ContentVAE (+17%),
   with clearly separated confidence intervals. The ranker adds +0.174 NDCG@20 over its retrieval
   input (95% CI +0.168 to +0.179; 3,625 users better, 501 worse).
-- **Cold items: still the main open problem at this scale.** Ranking 18,765 cold movies, Veyra
-  scores 0.040 against 0.181 for ContentVAE, Veyra's own taste model. Cold-item retrieval now
-  uses both vectors, as serving does: the two-tower cold vectors alone find 13% of a user's cold
-  test movies in their top 500, the ContentVAE (`collab`) vector 61%. That more than doubled
-  Veyra's cold score (from 0.017), but the ranker still orders those candidates much worse than
-  ContentVAE's own scores do. Its gain over two-tower retrieval alone is small and uneven
-  (+0.019 NDCG@20, 95% CI +0.016 to +0.023; 644 users better, 786 worse).
-- Peak memory 10 GB, about 1 hour end to end on a laptop; ONNX parity within 6e-7; engine P99
-  latency 17 ms with in-process Qdrant (no HNSW index in local mode).
+- **Cold items: the default closes most of the gap to ContentVAE, but not all of it.** Ranking
+  18,765 cold movies, Veyra with the default cold weight scores 0.168 against 0.181 for
+  ContentVAE alone, up from 0.040 with the ranker's own order. Two fixes got here:
+  1. Cold-item retrieval uses both vectors, as serving does. The two-tower cold vectors alone
+     find 13% of a user's cold test movies in their top 500, the ContentVAE (`collab`) vector
+     61% (cold NDCG@20 0.017 → 0.040).
+  2. The ranker orders cold candidates poorly at this scale (it beats two-tower retrieval alone
+     by only +0.019 NDCG@20; 644 users better, 786 worse), so the default blends in the
+     ContentVAE order (0.040 → 0.168).
+- Peak memory 11 GB, about 30 minutes end to end on a laptop; ONNX parity within 6e-7; engine
+  P99 latency 16 ms with in-process Qdrant (no HNSW index in local mode).
+
+### Ordering cold items (`VEYRA_COLD_COLLAB_WEIGHT`)
+
+Items with no training interactions ("cold") are where the two datasets disagree:
+
+| Cold NDCG@20 | MovieLens 1M (3 seeds) | MovieLens 25M |
+| :--- | ---: | ---: |
+| Cold weight 0: the ranker's order | **0.328** | 0.040 |
+| Cold weight 0.5 (default): blend of both orders | 0.292 | **0.168** |
+| Cold weight 1: ContentVAE's order | 0.256 | 0.165 |
+| ContentVAE alone, for reference | 0.252 | 0.181 |
+
+The ranker always decides *where* cold items go in a list (how many, and between which warm
+items); the weight decides *which* cold item fills each of those places, by blending the
+ranker's ranking of the cold items with ContentVAE's. Warm items are never moved, so warm
+results do not change. The same function (`veyra.models.blend_cold_item_order`) runs in the API
+and in the benchmark.
+
+The default, 0.5, is a compromise: it gives up 0.036 on MovieLens 1M, whose cold slice is small
+(79 users, 46 movies; confidence intervals about ±0.05), to gain 0.128 on MovieLens 25M (4,344
+users, 18,765 movies). **For your own catalog, run the benchmark and pick the weight that wins
+on your cold slice.**
 
 ### How the warm-start gap was closed
 

@@ -1,4 +1,4 @@
-"""The serving stack (veyra[serve]) must run without PyTorch, LightGBM or SciPy installed."""
+"""The serving stack (veyra-recsys[serve]) must run without PyTorch, LightGBM or SciPy installed."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
-# Simulates an environment where only `veyra[serve]` is installed
+# Simulates an environment where only `veyra-recsys[serve]` is installed
 _BLOCKER = """
 import importlib.abc
 import sys
@@ -62,12 +62,16 @@ def test_api_serves_requests_without_training_dependencies(trained_artifacts: Pa
                 async with httpx.AsyncClient(transport=transport, base_url="http://t") as c:
                     body = (await c.get("/recommend/cust_00001?k=5&explore_eps=0")).json()
                     assert body["fallback_used"] is False, body
-                    assert len(body["items"]) == 5
+                    assert len(body["items"]) == 5, body
                     fb = await c.post("/feedback", json={{"entity_id": "u", "item_id": "x"}})
-                    assert fb.status_code == 200
+                    assert fb.status_code == 200, fb.text
                     worker = app.state.worker
                     await worker.ensure_group()
-                    assert await worker.process_once() == 1
+                    # The feedback event, plus the impression /recommend logs in the background
+                    # if that write has finished by now
+                    processed = await worker.process_once()
+                    assert processed in (1, 2), processed
+                    assert worker.events_processed == processed
 
             for mod in ("torch", "lightgbm", "sklearn", "scipy", "polars", "duckdb"):
                 assert mod not in sys.modules, mod
@@ -90,7 +94,7 @@ def test_core_imports_and_helpful_error_for_training_classes() -> None:
         try:
             veyra.ContentVAE
         except ModuleNotFoundError as exc:
-            assert 'pip install "veyra[train]"' in str(exc), exc
+            assert 'pip install "veyra-recsys[train]"' in str(exc), exc
             print("HINT_OK")
         """
     )

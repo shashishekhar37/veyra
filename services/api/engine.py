@@ -38,7 +38,7 @@ from veyra.export.manifest import (
     collab_user_vector,
 )
 from veyra.export.qdrant_schema import collab_dim, iter_point_batches, qdrant_vectors_config
-from veyra.models.features import build_ranker_features
+from veyra.models.features import blend_cold_item_order, build_ranker_features
 from veyra.rerank.pipeline import CandidateItem, RerankConfig, RerankPipeline
 
 logger = logging.getLogger("veyra.engine")
@@ -76,6 +76,7 @@ class RecommendationEngine:
         self.item_meta: dict[str, dict[str, Any]] = {}
         self.content_emb_table: np.ndarray = np.empty((0, 0), dtype=np.float32)
         self.vae_emb_table: np.ndarray = np.empty((0, 0), dtype=np.float32)
+        self.vae_bias_table: np.ndarray = np.empty(0, dtype=np.float32)
         self.two_tower_table: np.ndarray = np.empty((0, 0), dtype=np.float32)
         self.item_embeddings_map: dict[str, np.ndarray] = {}
         self.item_categories_map: dict[str, str] = {}
@@ -158,6 +159,7 @@ class RecommendationEngine:
 
         self.content_emb_table = np.zeros((n_items, self.manifest.content_dim), dtype=np.float32)
         self.vae_emb_table = np.zeros((n_items, self.manifest.vae_dim), dtype=np.float32)
+        self.vae_bias_table = np.zeros(n_items, dtype=np.float32)
 
         for idx, doc in enumerate(raw_payloads):
             iid = str(doc["item_id"])
@@ -166,6 +168,7 @@ class RecommendationEngine:
             self.item_id_to_idx[iid] = idx
             self.content_emb_table[idx] = c_emb
             self.vae_emb_table[idx] = v_emb
+            self.vae_bias_table[idx] = float(doc.get("vae_item_bias", 0.0))
             self.item_embeddings_map[iid] = c_emb
             self.item_categories_map[iid] = str(doc["category"])
             self.item_meta[iid] = {
@@ -746,6 +749,15 @@ class RecommendationEngine:
         # 5. LightGBM ONNX scoring -> Top-50
         t4 = time.perf_counter()
         rank_scores = self._score_ranker_onnx(features)
+        if self.settings.cold_collab_weight > 0.0:
+            # Cold items keep the ranker's slots; the ContentVAE score helps pick who fills them
+            collab_scores = cand_vae_embs @ u_vae + self.vae_bias_table[idx_arr]
+            rank_scores = blend_cold_item_order(
+                rank_scores,
+                np.asarray(colds, dtype=np.float32),
+                collab_scores,
+                self.settings.cold_collab_weight,
+            )
         m_top = min(num_rank, len(cand_ids))
         if len(cand_ids) > m_top:
             top_m_local = np.argpartition(-rank_scores, m_top - 1)[:m_top]

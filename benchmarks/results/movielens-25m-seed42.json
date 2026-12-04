@@ -126,6 +126,38 @@
           0.1057
         ]
       },
+      "Veyra, cold weight 0.5": {
+        "ndcg_at_10": 0.3864,
+        "ndcg_at_20": 0.3465,
+        "recall_at_20": 0.1027,
+        "mrr_at_20": 0.5574,
+        "coverage_at_20": 0.0138,
+        "num_evaluated_entities": 4949,
+        "ndcg_at_20_ci95": [
+          0.339,
+          0.3551
+        ],
+        "recall_at_20_ci95": [
+          0.0997,
+          0.1057
+        ]
+      },
+      "Veyra, cold weight 1": {
+        "ndcg_at_10": 0.3864,
+        "ndcg_at_20": 0.3465,
+        "recall_at_20": 0.1027,
+        "mrr_at_20": 0.5574,
+        "coverage_at_20": 0.0137,
+        "num_evaluated_entities": 4949,
+        "ndcg_at_20_ci95": [
+          0.339,
+          0.3551
+        ],
+        "recall_at_20_ci95": [
+          0.0997,
+          0.1057
+        ]
+      },
       "paired_ranker_vs_retrieval_ndcg_at_20": {
         "mean_diff": 0.1738,
         "ci95": [
@@ -5182,6 +5214,38 @@
           0.0447
         ]
       },
+      "Veyra, cold weight 0.5": {
+        "ndcg_at_10": 0.1373,
+        "ndcg_at_20": 0.1675,
+        "recall_at_20": 0.2235,
+        "mrr_at_20": 0.2533,
+        "coverage_at_20": 0.0107,
+        "num_evaluated_entities": 4344,
+        "ndcg_at_20_ci95": [
+          0.1629,
+          0.1722
+        ],
+        "recall_at_20_ci95": [
+          0.2163,
+          0.2308
+        ]
+      },
+      "Veyra, cold weight 1": {
+        "ndcg_at_10": 0.1362,
+        "ndcg_at_20": 0.1647,
+        "recall_at_20": 0.2219,
+        "mrr_at_20": 0.2496,
+        "coverage_at_20": 0.0045,
+        "num_evaluated_entities": 4344,
+        "ndcg_at_20_ci95": [
+          0.1601,
+          0.1695
+        ],
+        "recall_at_20_ci95": [
+          0.2143,
+          0.2294
+        ]
+      },
       "paired_ranker_vs_retrieval_ndcg_at_20": {
         "mean_diff": 0.0194,
         "ci95": [
@@ -9542,17 +9606,17 @@
   },
   "latency": {
     "num_requests": 300.0,
-    "p50_ms": 15.52,
-    "p95_ms": 16.14,
-    "p99_ms": 16.57,
-    "http_p50_ms": 15.97,
-    "http_p95_ms": 16.62,
-    "http_p99_ms": 17.07,
-    "avg_session_ms": 0.07,
-    "avg_encode_ms": 0.05,
-    "avg_ann_ms": 13.22,
-    "avg_enrich_ms": 1.37,
-    "avg_rank_ms": 0.54,
-    "avg_rerank_ms": 0.18
+    "p50_ms": 14.87,
+    "p95_ms": 15.33,
+    "p99_ms": 15.72,
+    "http_p50_ms": 15.22,
+    "http_p95_ms": 15.74,
+    "http_p99_ms": 16.13,
+    "avg_session_ms": 0.06,
+    "avg_encode_ms": 0.03,
+    "avg_ann_ms": 12.73,
+    "avg_enrich_ms": 1.19,
+    "avg_rank_ms": 0.58,
+    "avg_rerank_ms": 0.15
   }
 }

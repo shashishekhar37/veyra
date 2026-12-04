@@ -30,9 +30,9 @@ helm install veyra-qdrant qdrant/qdrant --namespace veyra --create-namespace
 For Redis, use a managed Redis 7 or the chart/operator your platform team supports. Configure it
 for this workload:
 
-- **Do not use an evicting `maxmemory-policy`** such as `allkeys-lru` (the docker-compose default
-  for laptops): it can silently drop the event stream and user sessions. Use `noeviction` and
-  size memory instead.
+- **Do not use an evicting `maxmemory-policy`** such as `allkeys-lru`: it can silently drop the
+  event stream and user sessions. Use `noeviction` (as `docker-compose.yml` does) and size
+  memory instead.
 - **Enable persistence** (AOF) if losing live sessions and trending scores on a restart matters.
 - Put the URL, with password, in a Secret: `kubectl create secret generic veyra-redis
   --from-literal=redis-url='redis://:PASSWORD@redis-master:6379/0'`.
@@ -44,7 +44,7 @@ docker build -t <registry>/veyra:0.1.0 .
 docker push <registry>/veyra:0.1.0
 ```
 
-The image contains only `veyra[serve]` (no PyTorch or LightGBM) and runs as user 10001.
+The image contains only `veyra-recsys[serve]` (no PyTorch or LightGBM) and runs as user 10001.
 
 ## 3. Choose where the model artifacts come from
 
@@ -71,13 +71,22 @@ under the same release.
 
 ## 4. Install
 
+Create an API key first; callers then send it in the `X-API-Key` header:
+
 ```bash
+kubectl -n veyra create secret generic veyra-api-key \
+  --from-literal=api-key="$(openssl rand -hex 32)"
+
 helm install veyra deploy/helm/veyra --namespace veyra \
   --set image.repository=<registry>/veyra --set image.tag=0.1.0 \
   --set redis.existingSecret=veyra-redis \
   --set qdrant.url=http://veyra-qdrant:6333 \
+  --set apiKey.existingSecret=veyra-api-key \
   -f my-artifacts-values.yaml
 ```
+
+The chart also limits feedback to 120 events per user per minute across all pods
+(`config.VEYRA_FEEDBACK_RATE_LIMIT_PER_MINUTE`; `"0"` turns it off).
 
 What happens:
 

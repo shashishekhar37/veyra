@@ -126,6 +126,38 @@
           0.1145
         ]
       },
+      "Veyra, cold weight 0.5": {
+        "ndcg_at_10": 0.249,
+        "ndcg_at_20": 0.2371,
+        "recall_at_20": 0.1059,
+        "mrr_at_20": 0.4348,
+        "coverage_at_20": 0.0706,
+        "num_evaluated_entities": 1210,
+        "ndcg_at_20_ci95": [
+          0.2255,
+          0.2489
+        ],
+        "recall_at_20_ci95": [
+          0.0983,
+          0.1145
+        ]
+      },
+      "Veyra, cold weight 1": {
+        "ndcg_at_10": 0.2491,
+        "ndcg_at_20": 0.2371,
+        "recall_at_20": 0.1059,
+        "mrr_at_20": 0.4348,
+        "coverage_at_20": 0.0703,
+        "num_evaluated_entities": 1210,
+        "ndcg_at_20_ci95": [
+          0.2255,
+          0.2489
+        ],
+        "recall_at_20_ci95": [
+          0.0983,
+          0.1145
+        ]
+      },
       "paired_ranker_vs_retrieval_ndcg_at_20": {
         "mean_diff": 0.1905,
         "ci95": [
@@ -1443,6 +1475,38 @@
           0.8218
         ]
       },
+      "Veyra, cold weight 0.5": {
+        "ndcg_at_10": 0.2382,
+        "ndcg_at_20": 0.3044,
+        "recall_at_20": 0.6781,
+        "mrr_at_20": 0.2085,
+        "coverage_at_20": 0.8478,
+        "num_evaluated_entities": 79,
+        "ndcg_at_20_ci95": [
+          0.2454,
+          0.3617
+        ],
+        "recall_at_20_ci95": [
+          0.5873,
+          0.7668
+        ]
+      },
+      "Veyra, cold weight 1": {
+        "ndcg_at_10": 0.172,
+        "ndcg_at_20": 0.228,
+        "recall_at_20": 0.5778,
+        "mrr_at_20": 0.1463,
+        "coverage_at_20": 0.8043,
+        "num_evaluated_entities": 79,
+        "ndcg_at_20_ci95": [
+          0.1814,
+          0.2786
+        ],
+        "recall_at_20_ci95": [
+          0.4776,
+          0.6686
+        ]
+      },
       "paired_ranker_vs_retrieval_ndcg_at_20": {
         "mean_diff": 0.0431,
         "ci95": [
@@ -1538,17 +1602,17 @@
   },
   "latency": {
     "num_requests": 300.0,
-    "p50_ms": 5.71,
-    "p95_ms": 5.88,
-    "p99_ms": 6.0,
-    "http_p50_ms": 6.05,
-    "http_p95_ms": 6.24,
-    "http_p99_ms": 6.35,
+    "p50_ms": 5.6,
+    "p95_ms": 5.8,
+    "p99_ms": 5.93,
+    "http_p50_ms": 5.92,
+    "http_p95_ms": 6.15,
+    "http_p99_ms": 6.31,
     "avg_session_ms": 0.06,
     "avg_encode_ms": 0.03,
-    "avg_ann_ms": 4.15,
-    "avg_enrich_ms": 0.85,
-    "avg_rank_ms": 0.44,
-    "avg_rerank_ms": 0.15
+    "avg_ann_ms": 4.03,
+    "avg_enrich_ms": 0.81,
+    "avg_rank_ms": 0.5,
+    "avg_rerank_ms": 0.14
   }
 }

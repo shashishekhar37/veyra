@@ -92,3 +92,54 @@ def build_ranker_features(
     features[:, 10] = np.asarray(is_cold_item, dtype=np.float32)
     features[:, 11] = (1.0 / (1.0 + np.arange(n, dtype=np.float32))).astype(np.float32)
     return features
+
+
+def _rank_fraction(values: np.ndarray) -> np.ndarray:
+    """Position of each value in descending order, scaled to [0, 1] (0 = highest).
+
+    Tied values share their average position, so ties carry no arbitrary order.
+    """
+    n = values.size
+    _, inverse, counts = np.unique(-values, return_inverse=True, return_counts=True)
+    first = np.cumsum(counts) - counts
+    ranks = (first + (counts - 1) / 2.0)[inverse]
+    return ranks.astype(np.float64) / max(n - 1, 1)
+
+
+def blend_cold_item_order(
+    rank_scores: np.ndarray,
+    is_cold_item: np.ndarray,
+    collab_scores: np.ndarray,
+    collab_weight: float,
+) -> np.ndarray:
+    """Reorder cold items among the slots the ranker gave them, blending in the collab score.
+
+    The ranker decides *where* cold items go in the list (how many, and between which warm
+    items). Which cold item fills each of those slots is decided by blending two rankings of
+    the cold items: the ranker's and the ContentVAE collab score's (``collab_weight`` 0 keeps
+    the ranker's order, 1 uses the collab order). Warm items and their scores are unchanged.
+
+    On MovieLens 25M the ranker orders cold items far worse than the ContentVAE score does
+    (cold NDCG@20 0.040 at weight 0, 0.168 at 0.5, 0.165 at 1); on MovieLens 1M it does
+    better (0.328, 0.292, 0.256).
+
+    Returns float64 scores in which cold items have swapped scores, so any later step (top-N
+    selection, MMR) sees the blended order. LightGBM scores are piecewise constant and cold
+    items, which share popularity 0 and age 0, often tie; the reassigned scores are therefore
+    made strictly decreasing by a negligible amount, or sorting would scramble tied slots.
+    """
+    scores = np.asarray(rank_scores, dtype=np.float64)
+    cold = np.flatnonzero(np.asarray(is_cold_item) > 0.5)
+    if collab_weight <= 0.0 or cold.size < 2:
+        return scores.copy()
+    w = min(float(collab_weight), 1.0)
+    ranker_rank = _rank_fraction(scores[cold])
+    collab_rank = _rank_fraction(np.asarray(collab_scores, dtype=np.float64)[cold])
+    # Ties in the blend keep the ranker's order
+    order = np.lexsort((ranker_rank, (1.0 - w) * ranker_rank + w * collab_rank))
+    slots = np.sort(scores[cold])[::-1]
+    # Far below float32 resolution of the ranker's scores, so no slot overtakes a warm item
+    step = 1e-12 * max(1.0, float(np.abs(slots).max()))
+    out = scores.copy()
+    out[cold[order]] = slots - step * np.arange(cold.size, dtype=np.float64)
+    return out

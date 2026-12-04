@@ -31,7 +31,7 @@ jobs:
         run: pytest tests/
 
   serve-only:
-    # The API must import and start with only `veyra[serve]` (no PyTorch/LightGBM/Polars)
+    # The API must import and start with only `veyra-recsys[serve]` (no PyTorch/LightGBM/Polars)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,7 +47,7 @@ jobs:
           python - <<'PY'
           import importlib.util
           for mod in ("torch", "lightgbm", "sklearn", "scipy", "polars", "duckdb"):
-              assert importlib.util.find_spec(mod) is None, f"{mod} leaked into veyra[serve]"
+              assert importlib.util.find_spec(mod) is None, f"{mod} leaked into veyra-recsys[serve]"
           import services.api.main  # noqa: F401
           import services.api.seed  # noqa: F401
           print("serve-only install OK")
@@ -76,6 +76,9 @@ jobs:
           helm template t "$CHART" $COMMON --set artifacts.source=volume \
             --set artifacts.volume.claimName=veyra-models --set autoscaling.enabled=false \
             | kubeconform -strict -summary
+          helm template t "$CHART" $COMMON --set apiKey.existingSecret=veyra-api-key \
+            | tee /tmp/with-key.yaml | kubeconform -strict -summary
+          grep -q "name: VEYRA_API_KEY" /tmp/with-key.yaml
           # Missing store URLs must fail loudly instead of rendering a broken release
           ! helm template t "$CHART" 2>/dev/null
 

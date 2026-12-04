@@ -3,7 +3,7 @@ requires = ["hatchling>=1.24.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "veyra"
+name = "veyra-recsys"
 version = "0.1.0"
 description = "Production-grade, domain-agnostic, sub-30ms cold-to-warm recommendation engine."
 readme = "README.md"
@@ -52,7 +52,7 @@ data = [
 ]
 # Dataset adapters, model training, ONNX export and store sync
 train = [
-    "veyra[data]",
+    "veyra-recsys[data]",
     "certifi>=2024.2.2",
     "lightgbm>=4.5.0",
     "onnx>=1.16.0",
@@ -79,9 +79,9 @@ serve = [
     "redis>=5.1.0",
     "uvicorn[standard]>=0.31.0",
 ]
-all = ["veyra[data,train,serve]"]
+all = ["veyra-recsys[data,train,serve]"]
 dev = [
-    "veyra[train,serve]",
+    "veyra-recsys[train,serve]",
     "build>=1.2.0",
     "pytest>=8.3.0",
     "pytest-asyncio>=0.24.0",
@@ -94,6 +94,10 @@ veyra-train = "veyra.train:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/veyra"]
+
+[tool.hatch.build.targets.sdist]
+# Source archive: the package plus what is needed to test and serve it, nothing local
+exclude = [".claude", ".github", ".venv", "/data", "/artifacts", "AGENTS.md"]
 
 [tool.ruff]
 target-version = "py311"

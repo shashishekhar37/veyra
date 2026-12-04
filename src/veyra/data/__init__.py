@@ -1,7 +1,7 @@
 """Universal 3-file Parquet data contract and dataset adapters.
 
-The contract and ``TemporalSplitter`` need ``pip install "veyra[data]"``. Dataset adapters
-build TF-IDF embeddings and need ``pip install "veyra[train]"``. Both load on first use.
+The contract and ``TemporalSplitter`` need ``pip install "veyra-recsys[data]"``. Dataset adapters
+build TF-IDF embeddings and need ``pip install "veyra-recsys[train]"``. Both load on first use.
 """
 
 from __future__ import annotations

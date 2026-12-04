@@ -63,6 +63,13 @@ spec:
             # The seed Job fills the stores; pods only wait for it via /readyz
             - name: VEYRA_SEED_STORES_ON_STARTUP
               value: "false"
+            {{- if .Values.apiKey.existingSecret }}
+            - name: VEYRA_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.apiKey.existingSecret }}
+                  key: {{ .Values.apiKey.existingSecretKey }}
+            {{- end }}
             {{- if .Values.adminToken.existingSecret }}
             - name: VEYRA_ADMIN_TOKEN
               valueFrom:

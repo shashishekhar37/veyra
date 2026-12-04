@@ -72,12 +72,21 @@ replicaCount: 2
 adminToken:
   existingSecret: ""
   existingSecretKey: admin-token
+# API key required in the X-API-Key header on /recommend, /feedback, /datasets and /metrics.
+# Strongly recommended unless a gateway in front already authenticates callers. Probes and
+# /metrics/prometheus stay open. Example:
+#   kubectl create secret generic veyra-api-key --from-literal=api-key=$(openssl rand -hex 32)
+apiKey:
+  existingSecret: ""
+  existingSecretKey: api-key
 
 # Extra VEYRA_* settings, see services/api/config.py
 config:
   VEYRA_TIMEOUT_MS: "25.0"
   VEYRA_ONNX_INTRA_OP_THREADS: "1"
   VEYRA_TRENDING_HALF_LIFE_S: "21600"
+  # Max POST /feedback events per user per minute, across all replicas (0 = no limit)
+  VEYRA_FEEDBACK_RATE_LIMIT_PER_MINUTE: "120"
 extraEnv: []
 
 resources:

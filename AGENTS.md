@@ -1,7 +1,7 @@
 # Project Rules: Veyra — Production Cold-to-Warm Recommendation Engine
 
 ## Identity & Scope
-- **Project Name:** Veyra (`pip install veyra` / `import veyra`)
+- **Project Name:** Veyra (`pip install veyra-recsys` / `import veyra`)
 - **Purpose:** Domain-agnostic, sub-30ms production recommendation engine supporting streaming media (video, music, podcasts), e-commerce, and custom enterprise customer/catalog datasets via a universal 3-file Parquet contract.
 
 ## Architecture & Guardrails

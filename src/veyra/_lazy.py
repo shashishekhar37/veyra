@@ -45,7 +45,7 @@ def lazy_getattr(
                 raise
             raise ModuleNotFoundError(
                 f"{package}.{name} needs the optional dependency {root!r}. "
-                f'Install it with: pip install "veyra[{extra}]"',
+                f'Install it with: pip install "veyra-recsys[{extra}]"',
                 name=exc.name,
             ) from exc
         value = getattr(module, name)

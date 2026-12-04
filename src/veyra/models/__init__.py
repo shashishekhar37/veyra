@@ -1,7 +1,7 @@
 """Retrieval and ranking models for Veyra.
 
 ``build_ranker_features`` and the feature names need only NumPy. The models themselves need
-``pip install "veyra[train]"`` and are imported on first use.
+``pip install "veyra-recsys[train]"`` and are imported on first use.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ from veyra._lazy import lazy_getattr
 from veyra.models.features import (
     NUM_RANKER_FEATURES,
     RANKER_FEATURE_NAMES,
+    blend_cold_item_order,
     build_ranker_features,
 )
 
@@ -33,6 +34,7 @@ _EXPORTS: dict[str, str] = {
 __all__ = [
     "NUM_RANKER_FEATURES",
     "RANKER_FEATURE_NAMES",
+    "blend_cold_item_order",
     "build_ranker_features",
     "ContentVAE",
     "ContentVAEConfig",

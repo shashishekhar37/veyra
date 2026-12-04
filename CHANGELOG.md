@@ -7,6 +7,16 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- `VEYRA_COLD_COLLAB_WEIGHT` (default 0.5) and `veyra.models.blend_cold_item_order`: cold items
+  keep the places the ranker gives them, but which cold item fills each place blends the
+  ranker's order with ContentVAE's. On MovieLens 25M cold NDCG@20 rises from 0.040 to 0.168
+  (ContentVAE alone: 0.181); on MovieLens 1M it falls from 0.328 to 0.292. Warm results are
+  unchanged. The benchmark reports weights 0, 0.5 and 1.
+- Optional API key: with `VEYRA_API_KEY` set, `/recommend`, `/feedback`, `/datasets` and
+  `/metrics` require it in the `X-API-Key` header; probes and `/metrics/prometheus` stay open.
+  Helm: `apiKey.existingSecret`.
+- Per-user rate limit on `POST /feedback` (`VEYRA_FEEDBACK_RATE_LIMIT_PER_MINUTE`, HTTP 429),
+  counted in Redis so it holds across replicas. Off by default; the Helm chart sets 120.
 - **Kubernetes support for a single cluster.** Helm chart in `deploy/helm/veyra` (Deployment,
   Service, HorizontalPodAutoscaler, PodDisruptionBudget, ServiceAccount, seed Job run as a
   Helm hook on install, upgrade and rollback; artifacts from the image, a volume or an init
@@ -82,6 +92,12 @@ All notable changes to this project are documented here. The format follows
 - Declared `certifi` as a direct dependency (it was only installed transitively).
 
 ### Changed
+- The PyPI distribution is named **`veyra-recsys`** (`veyra` is taken by an unrelated project).
+  The import name stays `veyra`. A release workflow publishes version tags to PyPI through
+  Trusted Publishing.
+- `docker-compose.yml` is now labelled a development stack: ports are published on
+  `127.0.0.1` only, and Redis uses `noeviction` (as the Kubernetes guide recommends), so a full
+  Redis returns errors instead of silently deleting sessions and events.
 - Docker image runs as numeric user 10001 (Kubernetes `runAsNonRoot`) and gives in-flight
   requests 20 s to finish on shutdown.
 - **Breaking (Qdrant schema):** item points now carry two named vectors, `two_tower` (cosine)

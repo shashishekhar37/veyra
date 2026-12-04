@@ -55,6 +55,22 @@ class APISettings(BaseSettings):
             "When unset, switching is allowed only in local dev mode (use_local_stores)."
         ),
     )
+    api_key: SecretStr | None = Field(
+        default=None,
+        description=(
+            "When set, /recommend, /feedback, /datasets and /metrics require this value in the "
+            "X-API-Key header. Probes (/livez, /readyz, /health) and /metrics/prometheus stay "
+            "open. Unset: no key is required (development)."
+        ),
+    )
+    feedback_rate_limit_per_minute: int = Field(
+        default=0,
+        ge=0,
+        description=(
+            "Maximum POST /feedback events per entity per minute, counted in Redis so the limit "
+            "holds across replicas; more get HTTP 429. 0 disables the limit."
+        ),
+    )
     timeout_ms: float = Field(default=25.0, gt=1.0)
     default_candidates: int = Field(default=500, ge=20, le=2000)
     default_collab_candidates: int = Field(
@@ -64,6 +80,16 @@ class APISettings(BaseSettings):
         description="Candidates from the ContentVAE 'collab' vector, merged with two-tower ones.",
     )
     default_rank_top: int = Field(default=50, ge=10, le=500)
+    cold_collab_weight: float = Field(
+        default=0.5,
+        ge=0.0,
+        le=1.0,
+        description=(
+            "How cold items (no training interactions) are ordered among the slots the ranker "
+            "gives them: 0 = ranker order, 1 = ContentVAE score order, between = a blend of "
+            "both rankings. See README, 'Ordering cold items'."
+        ),
+    )
     default_k: int = Field(default=20, ge=1, le=100)
     default_diversity: float = Field(default=0.70, ge=0.0, le=1.0)
     default_explore_eps: float = Field(default=0.05, ge=0.0, le=0.5)

@@ -1,5 +1,5 @@
 # Multi-stage Python 3.12 slim image for Veyra FastAPI serving (< 1.5GB runtime RAM).
-# Installs only veyra[serve]: ONNX Runtime + Qdrant + Redis clients, no PyTorch/LightGBM.
+# Installs only veyra-recsys[serve]: ONNX Runtime + Qdrant + Redis clients, no PyTorch/LightGBM.
 FROM python:3.12-slim AS builder
 
 WORKDIR /build
