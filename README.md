@@ -1,5 +1,14 @@
 # Veyra — Production Cold-to-Warm Recommendation Engine
 
+[![PyPI](https://img.shields.io/pypi/v/veyra-recsys)](https://pypi.org/project/veyra-recsys/)
+[![Python](https://img.shields.io/pypi/pyversions/veyra-recsys)](https://pypi.org/project/veyra-recsys/)
+[![CI](https://github.com/shashishekhar37/veyra/actions/workflows/ci.yml/badge.svg)](https://github.com/shashishekhar37/veyra/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/shashishekhar37/veyra/blob/main/LICENSE)
+
+```bash
+pip install "veyra-recsys[all]"
+```
+
 **Veyra** is a domain-agnostic, sub-30ms open-source recommendation engine built for streaming media (video, music, podcasts), e-commerce, and custom enterprise customer/catalog workloads.
 
 - **Zero-JVM Offline Stack:** Powered by `polars` and `duckdb` with strict chronological train/val/test splits (never random splits).
@@ -96,17 +105,20 @@ Veyra does **not** redistribute any third-party dataset. Each adapter downloads 
 
 ## Using Veyra as a Standalone Python Library
 
-Install from source (a PyPI release is planned) — no Docker required. On PyPI the package is
-named **`veyra-recsys`** (`pip install "veyra-recsys[train]"`), because `veyra` belongs to an
-unrelated project; the import name is still `import veyra`. Pick the extras you need:
+Install from [PyPI](https://pypi.org/project/veyra-recsys/) — no Docker required. The package is
+named **`veyra-recsys`** because `veyra` belongs to an unrelated project; the import name is
+still `import veyra`. Pick the extras you need:
 
 | Install | What you get |
 | :--- | :--- |
-| `pip install -e .` | Core: metrics, MMR re-ranking, ranker feature builder, export manifest (NumPy + Pydantic only) |
-| `pip install -e ".[data]"` | + 3-file Parquet contract, validation, strict temporal splits (Polars + DuckDB) |
-| `pip install -e ".[train]"` | + dataset adapters, `ContentVAE` / `TwoTower` / `LightGBMRanker` training, ONNX export (PyTorch, LightGBM) |
-| `pip install -e ".[serve]"` | + FastAPI service dependencies: ONNX Runtime, Qdrant and Redis clients |
-| `pip install -e ".[all]"` / `".[dev]"` | Everything / everything plus test and lint tools |
+| `pip install veyra-recsys` | Core: metrics, MMR re-ranking, ranker feature builder, export manifest (NumPy + Pydantic only) |
+| `pip install "veyra-recsys[data]"` | + 3-file Parquet contract, validation, strict temporal splits (Polars + DuckDB) |
+| `pip install "veyra-recsys[train]"` | + dataset adapters, `ContentVAE` / `TwoTower` / `LightGBMRanker` training, ONNX export (PyTorch, LightGBM) |
+| `pip install "veyra-recsys[serve]"` | + FastAPI service dependencies: ONNX Runtime, Qdrant and Redis clients |
+| `pip install "veyra-recsys[all]"` | Everything |
+
+To work on Veyra itself, install from a clone instead: `pip install -e ".[dev]"` (everything
+plus test and lint tools).
 
 Importing a class whose extra is missing raises an error naming the extra to install.
 The example below needs `".[train]"`:
