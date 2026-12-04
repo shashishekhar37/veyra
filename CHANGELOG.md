@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-04
+
+First public release.
+
 ### Added
 - `VEYRA_COLD_COLLAB_WEIGHT` (default 0.5) and `veyra.models.blend_cold_item_order`: cold items
   keep the places the ranker gives them, but which cold item fills each place blends the
@@ -93,8 +97,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 - The PyPI distribution is named **`veyra-recsys`** (`veyra` is taken by an unrelated project).
-  The import name stays `veyra`. A release workflow publishes version tags to PyPI through
-  Trusted Publishing.
+  The import name stays `veyra`. Releases are automated: the Release workflow runs CI,
+  publishes to PyPI through Trusted Publishing, then tags and creates a GitHub Release.
 - `docker-compose.yml` is now labelled a development stack: ports are published on
   `127.0.0.1` only, and Redis uses `noeviction` (as the Kubernetes guide recommends), so a full
   Redis returns errors instead of silently deleting sessions and events.

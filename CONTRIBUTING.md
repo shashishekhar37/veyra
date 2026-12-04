@@ -46,3 +46,18 @@ Apache License 2.0.
 Architecture diagrams are Mermaid sources in `docs/diagrams/*.mmd`, rendered to the SVGs the
 README shows (PyPI cannot render Mermaid). After changing a `.mmd` file, run
 `python scripts/render_diagrams.py` (needs Chrome or Chromium) and commit both files.
+
+## Releasing
+
+Releases are fully automated by `.github/workflows/release.yml`; nobody tags by hand.
+
+1. Set the new version in `pyproject.toml` (and `CITATION.cff`), and move the
+   `[Unreleased]` entries in `CHANGELOG.md` under a heading for that version.
+2. Push to `main`. Because `pyproject.toml` changed, the Release workflow starts by itself.
+   You can also start it from **Actions → Release → Run workflow**.
+3. The workflow runs the full CI suite on that commit, publishes `veyra-recsys` to PyPI, then
+   creates the `vX.Y.Z` tag and a GitHub Release with the wheel and source archive.
+
+A version that is already tagged or already on PyPI is skipped, so re-running the workflow
+never publishes twice. PyPI never accepts the same version twice: to fix a release, bump the
+version (for example 0.1.0 → 0.1.1).
