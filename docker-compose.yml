@@ -1,0 +1,63 @@
+# Single-laptop production stack for Veyra (< 4GB total RAM ceiling)
+services:
+  redis:
+    image: redis:7.4-alpine
+    container_name: veyra-redis
+    command:
+      - redis-server
+      - --maxmemory
+      - 512mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --appendonly
+      - "no"
+    ports:
+      - "6379:6379"
+    mem_limit: 600m
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.6
+    container_name: veyra-qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333'"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: veyra-api
+    ports:
+      - "8000:8000"
+    mem_limit: 1536m
+    environment:
+      VEYRA_ARTIFACTS_DIR: /app/artifacts
+      VEYRA_REDIS_URL: redis://redis:6379/0
+      VEYRA_QDRANT_URL: http://qdrant:6333
+      VEYRA_QDRANT_COLLECTION: veyra_items
+      VEYRA_USE_LOCAL_STORES: "false"
+      VEYRA_TIMEOUT_MS: "25.0"
+      VEYRA_ONNX_INTRA_OP_THREADS: "1"
+    volumes:
+      - ./artifacts:/app/artifacts:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5

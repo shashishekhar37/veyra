@@ -1,0 +1,135 @@
+# Default values for the Veyra Helm chart.
+# Redis and Qdrant are NOT installed by this chart: point it at existing services
+# (see docs/deploy/kubernetes.md for installing them with their official charts).
+
+image:
+  # Build with `docker build -t <registry>/veyra:<tag> .` from the repository root
+  repository: ghcr.io/shashishekhar37/veyra
+  tag: ""  # defaults to the chart's appVersion
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+nameOverride: ""
+fullnameOverride: ""
+
+# --- Stores -------------------------------------------------------------------------------
+redis:
+  # Example: redis://veyra-redis-master:6379/0
+  url: ""
+  # Optional: read the URL from a Secret instead (keeps passwords out of values)
+  existingSecret: ""
+  existingSecretKey: redis-url
+qdrant:
+  # Example: http://veyra-qdrant:6333
+  url: ""
+  collection: veyra_items
+  # One collection per model version (name suffixed with the artifacts' fingerprint).
+  # Keeps rolling upgrades safe: old pods keep querying vectors that match their models.
+  versionedCollections: true
+
+# --- Model artifacts ----------------------------------------------------------------------
+# Every API pod and the seed Job must see the same exported artifacts directory.
+artifacts:
+  path: /app/artifacts
+  # image:         artifacts are baked into the image (FROM veyra + COPY artifacts/ /app/artifacts)
+  # volume:        mount an existing PersistentVolumeClaim (read-only)
+  # initContainer: download into an emptyDir before the app starts (S3, GCS, HTTP, ...)
+  source: initContainer
+  volume:
+    claimName: ""
+    subPath: ""
+  initContainer:
+    image: amazon/aws-cli:2.22.0
+    # Must leave the artifacts in $ARTIFACTS_DIR. Pin a model version, never "latest".
+    command:
+      - sh
+      - -c
+      - aws s3 sync "s3://my-bucket/veyra/models/v1" "$ARTIFACTS_DIR" --only-show-errors
+    env: []
+    resources: {}
+    # Size of the emptyDir the artifacts are downloaded into
+    sizeLimit: 2Gi
+
+# --- Store seeding ------------------------------------------------------------------------
+# A Helm hook Job seeds Qdrant (and empty Redis) from the artifacts before pods roll out.
+seed:
+  enabled: true
+  # Delete seeded collections older than the N newest (current + previous version)
+  pruneKeep: 2
+  backoffLimit: 3
+  activeDeadlineSeconds: 1800
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      memory: 2Gi
+
+# --- API ----------------------------------------------------------------------------------
+replicaCount: 2
+# Admin token for POST /datasets/switch. Leave empty to keep switching disabled (recommended:
+# on several replicas a switch would change only one pod; roll out new models instead).
+adminToken:
+  existingSecret: ""
+  existingSecretKey: admin-token
+
+# Extra VEYRA_* settings, see services/api/config.py
+config:
+  VEYRA_TIMEOUT_MS: "25.0"
+  VEYRA_ONNX_INTRA_OP_THREADS: "1"
+  VEYRA_TRENDING_HALF_LIFE_S: "21600"
+extraEnv: []
+
+resources:
+  requests:
+    cpu: 500m
+    memory: 768Mi
+  limits:
+    memory: 1536Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+
+service:
+  type: ClusterIP
+  port: 80
+
+metrics:
+  # Adds prometheus.io/* annotations for /metrics/prometheus
+  podAnnotations: true
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podAnnotations: {}
+podLabels: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
+# Spread replicas across nodes and zones when the scheduler can
+topologySpread:
+  enabled: true
+
+terminationGracePeriodSeconds: 30
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: ["ALL"]

@@ -1,0 +1,14 @@
+apiVersion: v2
+name: veyra
+description: Veyra recommendation API (ONNX Runtime + FastAPI) for a single Kubernetes cluster
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+home: https://github.com/shashishekhar37/veyra
+sources:
+  - https://github.com/shashishekhar37/veyra
+keywords:
+  - recommendations
+  - recommender-system
+  - onnx
+license: Apache-2.0

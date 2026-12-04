@@ -1,0 +1,64 @@
+{{- if .Values.seed.enabled }}
+# Seeds Qdrant (a new collection per model version) and empty Redis from the artifacts,
+# before new API pods roll out. Old pods keep serving from the previous collection meanwhile.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "veyra.fullname" . }}-seed
+  labels:
+    app.kubernetes.io/name: {{ include "veyra.name" . }}-seed
+    app.kubernetes.io/instance: {{ .Release.Name }}
+    app.kubernetes.io/component: seed
+    app.kubernetes.io/managed-by: {{ .Release.Service }}
+  annotations:
+    "helm.sh/hook": pre-install,pre-upgrade,pre-rollback
+    "helm.sh/hook-weight": "0"
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: {{ .Values.seed.backoffLimit }}
+  activeDeadlineSeconds: {{ .Values.seed.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        # Deliberately NOT the API's selector labels: the Service and the
+        # PodDisruptionBudget must never select this pod
+        app.kubernetes.io/name: {{ include "veyra.name" . }}-seed
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: seed
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      {{- with (include "veyra.initContainers" .) }}
+      initContainers:
+        {{- . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: seed
+          image: {{ include "veyra.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["python", "-m", "services.api.seed", "--prune-keep", {{ .Values.seed.pruneKeep | quote }}]
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          env:
+            {{- include "veyra.storeEnv" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.seed.resources | nindent 12 }}
+          volumeMounts:
+            {{- include "veyra.volumeMounts" . | nindent 12 }}
+      volumes:
+        {{- include "veyra.volumes" . | nindent 8 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}

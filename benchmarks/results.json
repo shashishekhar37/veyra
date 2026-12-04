@@ -1,0 +1,109 @@
+{
+  "dataset": {
+    "dataset_name": "synthetic-customer",
+    "scale": "dev",
+    "num_entities": 1500,
+    "num_items": 1000,
+    "num_events": 45000,
+    "embedding_dim": 64,
+    "num_train_events": 36000,
+    "num_val_events": 4500,
+    "num_test_events": 4500,
+    "train_max_timestamp": 1706443794,
+    "val_min_timestamp": 1706444158,
+    "val_max_timestamp": 1707144758,
+    "test_min_timestamp": 1707144765,
+    "num_cold_test_items": 140,
+    "num_cold_test_entities": 120,
+    "extra": {}
+  },
+  "onnx_parity": {
+    "user_encoder_max_abs_diff": 1.1920928955078125e-07,
+    "ranker_max_abs_diff": 4.76837158203125e-07
+  },
+  "accuracy": {
+    "warm_start": {
+      "Popularity": {
+        "ndcg_at_10": 0.0088,
+        "ndcg_at_20": 0.0115,
+        "recall_at_20": 0.0222,
+        "mrr_at_20": 0.0143,
+        "coverage_at_20": 0.026,
+        "num_evaluated_entities": 338
+      },
+      "Mult-VAE": {
+        "ndcg_at_10": 0.0065,
+        "ndcg_at_20": 0.0111,
+        "recall_at_20": 0.0231,
+        "mrr_at_20": 0.0126,
+        "coverage_at_20": 0.082,
+        "num_evaluated_entities": 338
+      },
+      "ContentVAE": {
+        "ndcg_at_10": 0.0109,
+        "ndcg_at_20": 0.0149,
+        "recall_at_20": 0.0295,
+        "mrr_at_20": 0.0192,
+        "coverage_at_20": 0.059,
+        "num_evaluated_entities": 338
+      },
+      "Veyra (ONNX)": {
+        "ndcg_at_10": 0.0103,
+        "ndcg_at_20": 0.0149,
+        "recall_at_20": 0.0357,
+        "mrr_at_20": 0.0097,
+        "coverage_at_20": 0.902,
+        "num_evaluated_entities": 338
+      }
+    },
+    "cold_start": {
+      "Popularity": {
+        "ndcg_at_10": 0.045,
+        "ndcg_at_20": 0.0664,
+        "recall_at_20": 0.1669,
+        "mrr_at_20": 0.0449,
+        "coverage_at_20": 0.1429,
+        "num_evaluated_entities": 305
+      },
+      "Mult-VAE": {
+        "ndcg_at_10": 0.0464,
+        "ndcg_at_20": 0.0667,
+        "recall_at_20": 0.1658,
+        "mrr_at_20": 0.0471,
+        "coverage_at_20": 0.7214,
+        "num_evaluated_entities": 305
+      },
+      "ContentVAE": {
+        "ndcg_at_10": 0.0469,
+        "ndcg_at_20": 0.0683,
+        "recall_at_20": 0.1684,
+        "mrr_at_20": 0.051,
+        "coverage_at_20": 0.5643,
+        "num_evaluated_entities": 305
+      },
+      "Veyra (ONNX)": {
+        "ndcg_at_10": 0.0781,
+        "ndcg_at_20": 0.1088,
+        "recall_at_20": 0.2466,
+        "mrr_at_20": 0.0802,
+        "coverage_at_20": 1.0,
+        "num_evaluated_entities": 305
+      }
+    }
+  },
+  "latency": {
+    "num_requests": 300.0,
+    "p50_ms": 2.5,
+    "p95_ms": 2.67,
+    "p99_ms": 2.87,
+    "http_p50_ms": 2.75,
+    "http_p95_ms": 2.95,
+    "http_p99_ms": 3.28,
+    "avg_session_ms": 0.05,
+    "avg_encode_ms": 0.02,
+    "avg_ann_ms": 1.62,
+    "avg_enrich_ms": 0.39,
+    "avg_rank_ms": 0.3,
+    "avg_rerank_ms": 0.32
+  }
+}

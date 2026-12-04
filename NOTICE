@@ -1,0 +1,9 @@
+Veyra
+Copyright 2026 The Veyra Contributors
+
+This product includes software developed by The Veyra Contributors.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Dataset adapters in src/veyra/data/adapters/ download third-party datasets
+(MovieLens, UCSD Amazon Reviews, RetailRocket). Those datasets are NOT
+distributed with Veyra and are governed by their own licenses and terms of use.

@@ -1,0 +1,13 @@
+sequenceDiagram
+    participant C as Client
+    participant A as API
+    participant R as Redis
+    participant W as Stream worker
+    C->>A: POST /feedback
+    A->>R: XADD veyra:events
+    A-->>C: 200 accepted
+    W->>R: XREADGROUP veyra:events
+    W->>R: Update session window and seen items
+    W->>R: Increment trending score (decays with a half-life)
+    W->>R: Recompute VAE latent for users without an offline one
+    W->>R: XACK

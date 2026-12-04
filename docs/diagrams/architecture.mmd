@@ -1,0 +1,31 @@
+flowchart TB
+    subgraph offline["Offline training · veyra[train]"]
+        direction LR
+        data[("Parquet contract<br/>entities · items · events")]
+        split["Temporal split<br/>train · val · test"]
+        vae["ContentVAE<br/>collaborative + content"]
+        tt["Two-tower<br/>retriever"]
+        ranker["LightGBM ranker<br/>LambdaRank"]
+        export["ONNX export<br/>parity gate < 1e-5"]
+        data --> split --> vae --> tt --> ranker --> export
+    end
+
+    subgraph stores["Serving stores"]
+        direction LR
+        qdrant[("Qdrant<br/>two_tower + collab vectors")]
+        redis[("Redis<br/>sessions · item features<br/>trending · event stream")]
+    end
+
+    subgraph online["Online serving · veyra[serve]"]
+        direction LR
+        api["GET /recommend<br/>ONNX: user encoder, ranker"]
+        feedback["POST /feedback"]
+        worker["Stream worker<br/>ONNX: VAE encoder"]
+    end
+    offline == "item vectors · sessions · features" ==> stores
+    offline == "ONNX models" ==> online
+    qdrant <-- "2 ANN queries" --> api
+    redis <-- "session · features · fallback" --> api
+    redis ~~~ feedback
+    feedback -- "XADD veyra:events" --> redis
+    redis <-- "XREADGROUP · session, trending, VAE latent" --> worker

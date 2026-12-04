@@ -1,0 +1,109 @@
+[build-system]
+requires = ["hatchling>=1.24.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "veyra"
+version = "0.1.0"
+description = "Production-grade, domain-agnostic, sub-30ms cold-to-warm recommendation engine."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Veyra Contributors" }]
+keywords = [
+    "recommendation-system",
+    "recsys",
+    "cold-start",
+    "two-tower",
+    "vae",
+    "lightgbm",
+    "onnx",
+    "qdrant",
+    "redis",
+    "fastapi",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+# Core install: metrics, re-ranking, feature builder and export manifest (NumPy + Pydantic).
+# Heavy stacks live in extras so the serving image never needs PyTorch, LightGBM or Polars.
+dependencies = [
+    "numpy>=1.26.0,<3.0.0",
+    "pydantic>=2.8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/shashishekhar37/veyra"
+Repository = "https://github.com/shashishekhar37/veyra"
+Issues = "https://github.com/shashishekhar37/veyra/issues"
+Changelog = "https://github.com/shashishekhar37/veyra/blob/main/CHANGELOG.md"
+
+[project.optional-dependencies]
+# 3-file Parquet data contract, validation and strict temporal splits
+data = [
+    "duckdb>=1.1.0",
+    "polars>=1.9.0",
+]
+# Dataset adapters, model training, ONNX export and store sync
+train = [
+    "veyra[data]",
+    "certifi>=2024.2.2",
+    "lightgbm>=4.5.0",
+    "onnx>=1.16.0",
+    "onnxmltools>=1.12.0",
+    "onnxruntime>=1.19.0",
+    "onnxscript>=0.5.0",
+    "qdrant-client>=1.12.0",
+    "redis>=5.1.0",
+    "scikit-learn>=1.5.0",
+    "scipy>=1.13.0",
+    "torch>=2.6.0",
+]
+# Online API: ONNX Runtime + Qdrant + Redis (fakeredis powers the zero-Docker local mode)
+serve = [
+    "fakeredis>=2.25.0",
+    "fastapi>=0.115.0",
+    "httpx>=0.27.0",
+    "onnxruntime>=1.19.0",
+    "pydantic-settings>=2.5.0",
+    "qdrant-client>=1.12.0",
+    "redis>=5.1.0",
+    "uvicorn[standard]>=0.31.0",
+]
+all = ["veyra[data,train,serve]"]
+dev = [
+    "veyra[train,serve]",
+    "build>=1.2.0",
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "ruff>=0.7.0",
+]
+
+[project.scripts]
+veyra-download = "veyra.data.download:main"
+veyra-train = "veyra.train:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/veyra"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+src = ["src", "services", "benchmarks", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = "-q"

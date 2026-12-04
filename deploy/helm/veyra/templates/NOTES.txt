@@ -1,0 +1,10 @@
+Veyra is rolling out as {{ include "veyra.fullname" . }} in namespace {{ .Release.Namespace }}.
+
+Pods become Ready once their models are loaded, Redis answers and the Qdrant collection for
+their model version is fully seeded (GET /readyz).
+
+Try it:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "veyra.fullname" . }} 8000:{{ .Values.service.port }}
+  curl "http://localhost:8000/recommend/<entity_id>?k=10"
+
+Metrics (Prometheus format): GET /metrics/prometheus on each pod.

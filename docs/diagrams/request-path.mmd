@@ -1,0 +1,21 @@
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant A as API engine
+    participant R as Redis
+    participant O as ONNX Runtime
+    participant Q as Qdrant
+    C->>A: GET /recommend/{entity_id}
+    A->>R: Session window and recently seen items
+    A->>O: Encode user (two-tower user encoder)
+    par Two retrieval sources
+        A->>Q: Top 500 by two_tower vector (cosine)
+    and
+        A->>Q: Top 500 by collab vector (ContentVAE score)
+    end
+    A->>A: Merge candidates, drop seen items
+    A->>R: Live trending scores for candidates
+    A->>O: Rank candidates (LightGBM), keep top 50
+    A->>A: MMR diversity, dedup, exploration
+    A-->>C: Top k items
+    Note over A,R: On timeout, error or empty retrieval the engine serves<br/>trending items from Redis, respecting the category filter
