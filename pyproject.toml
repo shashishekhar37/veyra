@@ -71,6 +71,9 @@ serve = [
     "fastapi>=0.115.0",
     "httpx>=0.27.0",
     "onnxruntime>=1.19.0",
+    # FastAPI 0.165's built-in telemetry calls an internal OpenTelemetry function whose
+    # signature changed in 1.46.0, so every request raises TypeError. Lift once FastAPI adapts.
+    "opentelemetry-api<1.46",
     "pydantic-settings>=2.5.0",
     "qdrant-client>=1.12.0",
     "redis>=5.1.0",
