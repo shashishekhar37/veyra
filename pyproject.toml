@@ -101,6 +101,11 @@ src = ["src", "services", "benchmarks", "tests"]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 ignore = ["B008"]
 
+[tool.ruff.lint.isort]
+# Explicit, so import grouping does not depend on how ruff discovers packages
+# (it differed between local runs and CI)
+known-first-party = ["veyra", "services"]
+
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["tests"]

@@ -11,10 +11,10 @@ import numpy as np
 import onnxruntime as ort
 import pytest
 from qdrant_client import AsyncQdrantClient
+
 from services.api.config import APISettings
 from services.api.main import create_app
 from services.api.worker import TRENDING_DECAY_LOCK_KEY, StreamConsumerWorker
-
 from veyra.export.manifest import REDIS_SESSION_PREFIX, REDIS_TRENDING_KEY
 
 

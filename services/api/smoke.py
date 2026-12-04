@@ -7,6 +7,7 @@ import asyncio
 from pathlib import Path
 
 import httpx
+
 from services.api.config import APISettings
 from services.api.main import create_app
 

@@ -14,6 +14,7 @@ import redis.asyncio as aioredis
 from fastapi import FastAPI, Header, HTTPException, Query
 from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from qdrant_client import AsyncQdrantClient
+
 from services.api.config import APISettings
 from services.api.engine import RecommendationEngine
 from services.api.schemas import (
@@ -28,7 +29,6 @@ from services.api.schemas import (
 )
 from services.api.ui import DASHBOARD_HTML
 from services.api.worker import StreamConsumerWorker
-
 from veyra.export.manifest import REDIS_STREAM_KEY, ExportManifest
 
 

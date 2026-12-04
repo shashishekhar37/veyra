@@ -12,10 +12,10 @@ import httpx
 import pytest
 from qdrant_client import AsyncQdrantClient
 from qdrant_client.models import Distance, PointStruct, VectorParams
+
 from services.api.config import APISettings
 from services.api.engine import RecommendationEngine
 from services.api.main import create_app
-
 from veyra.export.onnx_exporter import REDIS_TRENDING_KEY
 
 

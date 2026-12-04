@@ -10,6 +10,7 @@ import fakeredis.aioredis as fake_aioredis
 import httpx
 import pytest
 from qdrant_client import AsyncQdrantClient
+
 from services.api.config import APISettings
 from services.api.engine import COLLECTIONS_REGISTRY_KEY, SEED_LOCK_KEY, RecommendationEngine
 from services.api.main import create_app
@@ -18,7 +19,6 @@ from services.api.worker import (
     StreamConsumerWorker,
     default_consumer_name,
 )
-
 from veyra.export.manifest import REDIS_SESSION_PREFIX, REDIS_STREAM_KEY, artifacts_fingerprint
 
 

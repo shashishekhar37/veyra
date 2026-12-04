@@ -17,9 +17,9 @@ import onnxruntime as ort
 import polars as pl
 import torch
 from qdrant_client import AsyncQdrantClient
+
 from services.api.config import APISettings
 from services.api.main import create_app
-
 from veyra.data.contract import (
     ENTITIES_FILE,
     ITEMS_FILE,

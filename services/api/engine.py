@@ -21,9 +21,9 @@ from qdrant_client.models import (
     MatchValue,
     PayloadSchemaType,
 )
+
 from services.api.config import APISettings
 from services.api.schemas import LatencyBreakdown, RecommendationItem, RecommendResponse
-
 from veyra.export.manifest import (
     QDRANT_COLLAB_VECTOR,
     QDRANT_TWO_TOWER_VECTOR,

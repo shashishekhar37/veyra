@@ -23,6 +23,7 @@ from typing import Any
 
 import redis.asyncio as aioredis
 from qdrant_client import AsyncQdrantClient
+
 from services.api.config import APISettings
 from services.api.engine import RecommendationEngine
 
