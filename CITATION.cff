@@ -10,8 +10,10 @@ abstract: >-
   service backed by Redis and Qdrant. It is evaluated on MovieLens 1M and 25M with strict
   temporal splits.
 authors:
-  - given-names: Shashishekhar, Niharika
-    family-names: Ramagundam, Karne
+  - given-names: Shashishekhar
+    family-names: Ramagundam
+  - given-names: Niharika
+    family-names: Karne
 version: 0.1.0
 license: Apache-2.0
 repository-code: "https://github.com/shashishekhar37/veyra"

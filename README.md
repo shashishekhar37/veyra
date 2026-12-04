@@ -476,8 +476,8 @@ If you use Veyra in research, please cite it. GitHub's **"Cite this repository"*
 [`CITATION.cff`](https://github.com/shashishekhar37/veyra/blob/main/CITATION.cff)) gives APA and BibTeX:
 
 ```bibtex
-@software{shekhar_veyra,
-  author  = {Shekhar, Shashi},
+@software{ramagundam_veyra,
+  author  = {Ramagundam, Shashishekhar and Karne, Niharika},
   title   = {Veyra: a cold-to-warm recommendation engine},
   version = {0.1.0},
   license = {Apache-2.0},
