@@ -8,8 +8,8 @@ from pathlib import Path
 
 import httpx
 
-from services.api.config import APISettings
-from services.api.main import create_app
+from veyra.serve.config import APISettings
+from veyra.serve.main import create_app
 
 
 async def run_smoke(artifacts_dir: Path, entity_id: str = "cust_00001") -> None:

@@ -46,8 +46,8 @@ def test_api_serves_requests_without_training_dependencies(trained_artifacts: Pa
         f"""
         import asyncio
         import httpx
-        from services.api.config import APISettings
-        from services.api.main import create_app
+        from veyra.serve.config import APISettings
+        from veyra.serve.main import create_app
 
         async def main():
             cfg = APISettings(

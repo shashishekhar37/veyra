@@ -35,7 +35,7 @@ class APISettings(BaseSettings):
         description=(
             "Seed Qdrant/Redis from the artifacts at startup when they are empty. Default "
             "(unset): only with local stores or without VEYRA_QDRANT_URL. On Kubernetes, set "
-            "false and run `python -m services.api.seed` once per model version instead."
+            "false and run `python -m veyra.serve.seed` once per model version instead."
         ),
     )
     seed_lock_timeout_s: float = Field(

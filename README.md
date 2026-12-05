@@ -7,7 +7,15 @@
 
 ```bash
 pip install "veyra-recsys[all]"
+veyra-download --dataset synthetic-customer --output-dir data/demo   # 2,500 users, 1,200 items
+veyra-train --data-dir data/demo --artifacts-dir artifacts            # about 10 s and under 1 GB RAM
+veyra-serve --artifacts-dir artifacts                                 # http://127.0.0.1:8000
+curl "http://127.0.0.1:8000/recommend/cust_00001?k=5"
 ```
+
+No Docker needed: `veyra-serve` uses in-process Redis and Qdrant unless `VEYRA_REDIS_URL` or
+`VEYRA_QDRANT_URL` is set. **macOS:** LightGBM needs the OpenMP runtime, which pip cannot
+install; run `brew install libomp` once before `veyra-train`.
 
 **Veyra** is a domain-agnostic, sub-30ms open-source recommendation engine built for streaming media (video, music, podcasts), e-commerce, and custom enterprise customer/catalog workloads.
 
@@ -119,6 +127,13 @@ still `import veyra`. Pick the extras you need:
 
 To work on Veyra itself, install from a clone instead: `pip install -e ".[dev]"` (everything
 plus test and lint tools).
+
+The install adds four commands: `veyra-download` and `veyra-train` (need `[train]`),
+`veyra-serve` (runs the API, needs `[serve]`) and `veyra-seed` (loads a model version into
+external Qdrant and Redis, needs `[serve]`). Run any of them with `--help`. If an extra is
+missing, the command prints the `pip install` line that adds it. The API lives in
+`veyra.serve`, so `uvicorn veyra.serve.main:app` also works. Before 0.1.1 it was
+`services.api.main:app`; that name still works from a clone.
 
 Importing a class whose extra is missing raises an error naming the extra to install.
 The example below needs `".[train]"`:
@@ -491,7 +506,7 @@ If you use Veyra in research, please cite it. GitHub's **"Cite this repository"*
 @software{ramagundam_veyra,
   author  = {Ramagundam, Shashishekhar and Karne, Niharika},
   title   = {Veyra: a cold-to-warm recommendation engine},
-  version = {0.1.0},
+  version = {0.1.1},
   license = {Apache-2.0},
   url     = {https://github.com/shashishekhar37/veyra}
 }

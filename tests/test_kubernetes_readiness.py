@@ -11,15 +11,15 @@ import httpx
 import pytest
 from qdrant_client import AsyncQdrantClient
 
-from services.api.config import APISettings
-from services.api.engine import COLLECTIONS_REGISTRY_KEY, SEED_LOCK_KEY, RecommendationEngine
-from services.api.main import create_app
-from services.api.worker import (
+from veyra.export.manifest import REDIS_SESSION_PREFIX, REDIS_STREAM_KEY, artifacts_fingerprint
+from veyra.serve.config import APISettings
+from veyra.serve.engine import COLLECTIONS_REGISTRY_KEY, SEED_LOCK_KEY, RecommendationEngine
+from veyra.serve.main import create_app
+from veyra.serve.worker import (
     DEAD_LETTER_STREAM_KEY,
     StreamConsumerWorker,
     default_consumer_name,
 )
-from veyra.export.manifest import REDIS_SESSION_PREFIX, REDIS_STREAM_KEY, artifacts_fingerprint
 
 
 def _event(entity_id: str, item_id: str) -> dict[str, str]:

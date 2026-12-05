@@ -6,6 +6,32 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-04
+
+Makes the PyPI package work on its own: `pip install "veyra-recsys[all]"` can now download,
+train and serve without cloning the repository.
+
+### Added
+- `veyra-serve`: runs the recommendation API from an installed package. It listens on
+  127.0.0.1:8000 by default and uses in-process Redis and Qdrant unless `VEYRA_REDIS_URL` or
+  `VEYRA_QDRANT_URL` is set (`--local-stores` / `--external-stores` override this).
+- `veyra-seed`: seeds external Qdrant and Redis for a model version (was
+  `python -m services.api.seed`).
+- CI installs the built wheel into a clean environment and runs download, train and serve end to
+  end, and checks the friendly errors of a serve-only install. Releases wait for it.
+
+### Changed
+- The API moved from `services/api` (not in the wheel) to `veyra.serve`. Use
+  `uvicorn veyra.serve.main:app`; `services.api.main:app` and `python -m services.api.seed`
+  remain as aliases in the repository.
+- A command whose optional dependencies are missing prints the `pip install` line that adds
+  them instead of a traceback. On macOS, when LightGBM cannot load OpenMP it says to run
+  `brew install libomp`.
+
+### Fixed
+- `veyra-download` and `veyra-train` exited with status 1 and printed their result object after
+  succeeding.
+
 ## [0.1.0] - 2026-12-04
 
 First public release.

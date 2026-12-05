@@ -13,6 +13,7 @@ import polars as pl
 from sklearn.decomposition import TruncatedSVD
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from veyra import __version__
 from veyra.data.contract import (
     ITEMS_FILE,
     TRAIN_FILE,
@@ -83,7 +84,7 @@ def download_file(url: str, dest: Path, timeout: int = 180) -> Path:
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.exists() and dest.stat().st_size > 0:
         return dest
-    req = urllib.request.Request(url, headers={"User-Agent": "Veyra/0.1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": f"Veyra/{__version__}"})
     ssl_ctx = ssl.create_default_context(cafile=certifi.where())
     tmp_dest = dest.with_suffix(dest.suffix + ".part")
     try:

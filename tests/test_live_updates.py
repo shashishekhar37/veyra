@@ -12,10 +12,10 @@ import onnxruntime as ort
 import pytest
 from qdrant_client import AsyncQdrantClient
 
-from services.api.config import APISettings
-from services.api.main import create_app
-from services.api.worker import TRENDING_DECAY_LOCK_KEY, StreamConsumerWorker
 from veyra.export.manifest import REDIS_SESSION_PREFIX, REDIS_TRENDING_KEY
+from veyra.serve.config import APISettings
+from veyra.serve.main import create_app
+from veyra.serve.worker import TRENDING_DECAY_LOCK_KEY, StreamConsumerWorker
 
 
 @pytest.mark.asyncio

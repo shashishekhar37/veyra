@@ -12,7 +12,7 @@
   1. **Retrieval (`ContentVAE` + `TwoTower`):** Whitened residual content-aware multinomial VAE for cold-start scoring blended with collaborative representations.
   2. **Ranking (`LightGBM`):** Scores Top-500 Qdrant ANN candidates enriched with Redis session features.
   3. **ONNX Runtime:** Export User Encoder and LightGBM Ranker to ONNX with automated parity tests verifying `< 1e-5` max absolute drift between native and ONNX outputs.
-- **Serving (`services/api/`):** Async `FastAPI` + `Redis` (feature store & `veyra:events` Redis Stream) + `Qdrant` (vector DB). Target `< 30ms` P99 latency on CPU, with automatic fallback to pre-cached trending items in Redis on timeout or cold-start.
+- **Serving (`src/veyra/serve/`, `veyra-serve`):** Async `FastAPI` + `Redis` (feature store & `veyra:events` Redis Stream) + `Qdrant` (vector DB). Target `< 30ms` P99 latency on CPU, with automatic fallback to pre-cached trending items in Redis on timeout or cold-start.
 
 ## Execution Policy
 - Create an **Implementation Plan artifact** first.

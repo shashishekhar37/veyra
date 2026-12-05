@@ -22,8 +22,6 @@ from qdrant_client.models import (
     PayloadSchemaType,
 )
 
-from services.api.config import APISettings
-from services.api.schemas import LatencyBreakdown, RecommendationItem, RecommendResponse
 from veyra.export.manifest import (
     QDRANT_COLLAB_VECTOR,
     QDRANT_TWO_TOWER_VECTOR,
@@ -40,6 +38,8 @@ from veyra.export.manifest import (
 from veyra.export.qdrant_schema import collab_dim, iter_point_batches, qdrant_vectors_config
 from veyra.models.features import blend_cold_item_order, build_ranker_features
 from veyra.rerank.pipeline import CandidateItem, RerankConfig, RerankPipeline
+from veyra.serve.config import APISettings
+from veyra.serve.schemas import LatencyBreakdown, RecommendationItem, RecommendResponse
 
 logger = logging.getLogger("veyra.engine")
 

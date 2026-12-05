@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 from veyra._lazy import lazy_getattr
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 _EXPORTS: dict[str, str] = {
     # Data contract (veyra-recsys[data])

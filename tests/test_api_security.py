@@ -12,8 +12,8 @@ import httpx
 import pytest
 from qdrant_client import AsyncQdrantClient
 
-from services.api.config import APISettings
-from services.api.main import create_app
+from veyra.serve.config import APISettings
+from veyra.serve.main import create_app
 
 FEEDBACK = {"entity_id": "cust_00001", "item_id": "x", "event_type": "click"}
 

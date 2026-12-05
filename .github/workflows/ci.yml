@@ -50,8 +50,8 @@ jobs:
           import importlib.util
           for mod in ("torch", "lightgbm", "sklearn", "scipy", "polars", "duckdb"):
               assert importlib.util.find_spec(mod) is None, f"{mod} leaked into veyra-recsys[serve]"
-          import services.api.main  # noqa: F401
-          import services.api.seed  # noqa: F401
+          import veyra.serve.main  # noqa: F401
+          import veyra.serve.seed  # noqa: F401
           print("serve-only install OK")
           PY
 
@@ -94,7 +94,7 @@ jobs:
       - name: Smoke test
         run: |
           test "$(docker run --rm veyra:ci id -u)" = "10001"
-          docker run --rm veyra:ci python -m services.api.seed --help
+          docker run --rm veyra:ci python -m veyra.serve.seed --help
 
   build:
     runs-on: ubuntu-latest
@@ -111,3 +111,49 @@ jobs:
         with:
           name: dist
           path: dist/
+
+  installed-wheel:
+    # What a PyPI user gets: install the built wheel into a clean venv, outside the checkout,
+    # then download -> train -> serve with the console scripts only
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist
+      - name: Serve-only install gives friendly errors, not tracebacks
+        run: |
+          python -m venv /tmp/serve-env
+          WHEEL=$(ls dist/*.whl)
+          /tmp/serve-env/bin/pip install -q "${WHEEL}[serve]"
+          /tmp/serve-env/bin/veyra-serve --help
+          /tmp/serve-env/bin/veyra-seed --help
+          if /tmp/serve-env/bin/veyra-download --help 2> err.txt; then exit 1; fi
+          cat err.txt
+          grep -q 'pip install "veyra-recsys\[train\]"' err.txt
+          ! grep -q Traceback err.txt
+      - name: Install wheel with all extras
+        run: |
+          python -m venv /tmp/env
+          WHEEL=$(ls dist/*.whl)
+          /tmp/env/bin/pip install -q --extra-index-url https://download.pytorch.org/whl/cpu "${WHEEL}[all]"
+      - name: Download, train and serve end to end
+        working-directory: ${{ runner.temp }}
+        run: |
+          export PATH=/tmp/env/bin:$PATH
+          veyra-download --dataset synthetic-customer --output-dir data
+          veyra-train --data-dir data --artifacts-dir artifacts \
+            --vae-epochs 2 --two-tower-epochs 1 --ranker-estimators 20
+          veyra-serve --artifacts-dir artifacts --port 8000 > serve.log 2>&1 &
+          for i in $(seq 1 60); do curl -fsS localhost:8000/readyz && break; sleep 1; done
+          curl -fsS localhost:8000/readyz | grep -q '"status":"ready"'
+          curl -fsS "localhost:8000/recommend/cust_00001?k=5" | tee rec.json
+          grep -q '"item_id"' rec.json
+          curl -fsS -X POST localhost:8000/feedback -H 'content-type: application/json' \
+            -d '{"entity_id":"cust_00001","item_id":"sku_00001","event_type":"click"}'
+          kill %1
+          cat serve.log

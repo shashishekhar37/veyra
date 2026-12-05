@@ -48,7 +48,7 @@ serve:
 	docker compose up --build -d
 
 serve-local:
-	PYTHONPATH=. VEYRA_ARTIFACTS_DIR=$(ARTIFACTS_DIR) VEYRA_USE_LOCAL_STORES=true $(UVICORN) services.api.main:app --host 0.0.0.0 --port 8000
+	PYTHONPATH=. VEYRA_ARTIFACTS_DIR=$(ARTIFACTS_DIR) VEYRA_USE_LOCAL_STORES=true $(UVICORN) veyra.serve.main:app --host 0.0.0.0 --port 8000
 
 quickstart:
 	@START_TS=$$(date +%s); \
@@ -63,7 +63,7 @@ quickstart:
 		echo "[quickstart] Docker stack running at http://localhost:8000"; \
 	else \
 		echo "[quickstart] Docker daemon unavailable; verifying live FastAPI serving in embedded local mode..."; \
-		PYTHONPATH=. $(PYTHON) -m services.api.smoke --artifacts-dir $(ARTIFACTS_DIR); \
+		PYTHONPATH=. $(PYTHON) -m veyra.serve.smoke --artifacts-dir $(ARTIFACTS_DIR); \
 		echo "[quickstart] Run 'make serve-local' to keep the local API running at http://localhost:8000"; \
 	fi; \
 	END_TS=$$(date +%s); \

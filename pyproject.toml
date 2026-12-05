@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "veyra-recsys"
-version = "0.1.0"
+version = "0.1.1"
 description = "Production-grade, domain-agnostic, sub-30ms cold-to-warm recommendation engine."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -89,8 +89,10 @@ dev = [
 ]
 
 [project.scripts]
-veyra-download = "veyra.data.download:main"
-veyra-train = "veyra.train:main"
+veyra-download = "veyra.cli:download"
+veyra-train = "veyra.cli:train"
+veyra-serve = "veyra.cli:serve"
+veyra-seed = "veyra.cli:seed"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/veyra"]

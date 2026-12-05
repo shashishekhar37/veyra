@@ -42,7 +42,7 @@ spec:
         - name: seed
           image: {{ include "veyra.image" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["python", "-m", "services.api.seed", "--prune-keep", {{ .Values.seed.pruneKeep | quote }}]
+          command: ["python", "-m", "veyra.serve.seed", "--prune-keep", {{ .Values.seed.pruneKeep | quote }}]
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
           env:

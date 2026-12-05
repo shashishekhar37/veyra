@@ -13,10 +13,10 @@ import numpy as np
 import pytest
 from qdrant_client import AsyncQdrantClient
 
-from services.api.config import APISettings
-from services.api.main import create_app
 from veyra.export.onnx_exporter import REDIS_SESSION_PREFIX, REDIS_STREAM_KEY
 from veyra.rerank.pipeline import CandidateItem, RerankConfig, RerankPipeline, mmr_rerank
+from veyra.serve.config import APISettings
+from veyra.serve.main import create_app
 
 
 def test_mmr_diversity_and_rerank_pipeline() -> None:

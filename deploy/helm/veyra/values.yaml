@@ -80,7 +80,7 @@ apiKey:
   existingSecret: ""
   existingSecretKey: api-key
 
-# Extra VEYRA_* settings, see services/api/config.py
+# Extra VEYRA_* settings, see src/veyra/serve/config.py
 config:
   VEYRA_TIMEOUT_MS: "25.0"
   VEYRA_ONNX_INTRA_OP_THREADS: "1"

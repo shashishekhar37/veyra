@@ -18,8 +18,6 @@ import polars as pl
 import torch
 from qdrant_client import AsyncQdrantClient
 
-from services.api.config import APISettings
-from services.api.main import create_app
 from veyra.data.contract import (
     ENTITIES_FILE,
     ITEMS_FILE,
@@ -32,6 +30,8 @@ from veyra.evaluation.metrics import EvaluationReport, evaluate_recommendations
 from veyra.export.manifest import collab_item_vectors, collab_user_vector
 from veyra.models.content_vae import ContentVAEConfig, ContentVAETrainer
 from veyra.models.features import blend_cold_item_order, build_ranker_features
+from veyra.serve.config import APISettings
+from veyra.serve.main import create_app
 from veyra.train import _build_interaction_matrix, run_training_pipeline
 
 #: Veyra with cold items reordered by ``blend_cold_item_order`` (serving's

@@ -40,8 +40,8 @@ for this workload:
 ## 2. Build the image
 
 ```bash
-docker build -t <registry>/veyra:0.1.0 .
-docker push <registry>/veyra:0.1.0
+docker build -t <registry>/veyra:0.1.1 .
+docker push <registry>/veyra:0.1.1
 ```
 
 The image contains only `veyra-recsys[serve]` (no PyTorch or LightGBM) and runs as user 10001.
@@ -53,7 +53,7 @@ Every API pod and the seed Job must read the same artifacts directory (`veyra-tr
 | `artifacts.source` | How | Good for |
 | :--- | :--- | :--- |
 | `initContainer` (default) | An init container downloads a pinned version into an `emptyDir` | Object storage (S3, GCS, Azure Blob) |
-| `image` | Build `FROM <registry>/veyra:0.1.0` and `COPY artifacts/ /app/artifacts/` | Simple, immutable releases |
+| `image` | Build `FROM <registry>/veyra:0.1.1` and `COPY artifacts/ /app/artifacts/` | Simple, immutable releases |
 | `volume` | Mount an existing PersistentVolumeClaim read-only | ReadOnlyMany storage you already have |
 
 Example for S3 (credentials via IRSA, Workload Identity or `extraEnv`):
@@ -78,7 +78,7 @@ kubectl -n veyra create secret generic veyra-api-key \
   --from-literal=api-key="$(openssl rand -hex 32)"
 
 helm install veyra deploy/helm/veyra --namespace veyra \
-  --set image.repository=<registry>/veyra --set image.tag=0.1.0 \
+  --set image.repository=<registry>/veyra --set image.tag=0.1.1 \
   --set redis.existingSecret=veyra-redis \
   --set qdrant.url=http://veyra-qdrant:6333 \
   --set apiKey.existingSecret=veyra-api-key \
@@ -114,8 +114,8 @@ VAE latent size, or you want sessions rebuilt from the new training data, run th
 `--force` (it drops live sessions and trending scores):
 
 ```bash
-kubectl -n veyra run veyra-reseed --rm -it --restart=Never --image=<registry>/veyra:0.1.0 \
-  --env=VEYRA_QDRANT_URL=... --env=VEYRA_REDIS_URL=... -- python -m services.api.seed --force
+kubectl -n veyra run veyra-reseed --rm -it --restart=Never --image=<registry>/veyra:0.1.1 \
+  --env=VEYRA_QDRANT_URL=... --env=VEYRA_REDIS_URL=... -- python -m veyra.serve.seed --force
 ```
 
 ## Operations

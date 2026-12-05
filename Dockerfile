@@ -46,5 +46,5 @@ HEALTHCHECK --interval=10s --timeout=3s --start-period=15s --retries=5 \
     CMD curl -fsS http://127.0.0.1:8000/health || exit 1
 
 # One worker per container: scale with replicas. In-flight requests get 20 s on SIGTERM.
-CMD ["uvicorn", "services.api.main:app", "--host", "0.0.0.0", "--port", "8000", \
+CMD ["uvicorn", "veyra.serve.main:app", "--host", "0.0.0.0", "--port", "8000", \
      "--workers", "1", "--timeout-graceful-shutdown", "20"]
